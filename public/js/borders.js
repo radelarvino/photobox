@@ -212,7 +212,7 @@ const renderers = {
     ctx.restore();
 
     const baseline = layout.content.y + layout.content.h + m(13);
-    write(ctx, border.params.title ?? 'photobox', {
+    write(ctx, border.params.title ?? 'vinbox', {
       x: layout.content.x,
       y: baseline,
       size: m(8.4),

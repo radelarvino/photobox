@@ -75,6 +75,20 @@ db.exec(`
 
   CREATE INDEX IF NOT EXISTS idx_photos_session ON photos(session_id, created_at DESC);
   CREATE INDEX IF NOT EXISTS idx_photos_expires ON photos(expires_at);
+
+  CREATE TABLE IF NOT EXISTS shares (
+    token       TEXT PRIMARY KEY,
+    file_path   TEXT NOT NULL,
+    mime_type   TEXT NOT NULL,
+    width_px    INTEGER NOT NULL,
+    height_px   INTEGER NOT NULL,
+    paper_name  TEXT NOT NULL,
+    border_name TEXT NOT NULL,
+    created_at  TEXT NOT NULL,
+    expires_at  TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_shares_expires ON shares(expires_at);
 `);
 
 // Pembenah untuk database lama yang belum punya kolom mode/lapisan.
@@ -227,6 +241,26 @@ export const queries = {
     db.prepare('SELECT id, file_path, thumb_path FROM photos WHERE expires_at < ?').all(stamp),
 
   countPhotos: () => db.prepare('SELECT COUNT(*) AS n FROM photos').get().n,
+
+  insertShare: (share) => {
+    db.prepare(`
+      INSERT INTO shares (
+        token, file_path, mime_type, width_px, height_px, paper_name, border_name, created_at, expires_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      share.token, share.filePath, share.mimeType, share.widthPx, share.heightPx,
+      share.paperName, share.borderName, share.createdAt, share.expiresAt,
+    );
+  },
+
+  shareByToken: (token) => db.prepare('SELECT * FROM shares WHERE token = ?').get(token) ?? null,
+
+  deleteShare: (token) => db.prepare('DELETE FROM shares WHERE token = ?').run(token),
+
+  expiredShares: (stamp) =>
+    db.prepare('SELECT token, file_path FROM shares WHERE expires_at < ?').all(stamp),
+
+  countShares: () => db.prepare('SELECT COUNT(*) AS n FROM shares').get().n,
 };
 
 seedCatalog();

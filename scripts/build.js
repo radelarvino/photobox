@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HASHED_EXT = new Set(['.css', '.js', '.woff2', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico']);
+const UNHASHED_FILES = new Set(['sw.js']);
 const HASH_LENGTH = 8;
 
 const toPosix = (value) => value.split(sep).join('/');
@@ -104,7 +105,7 @@ export async function build({ sourceDir = join(ROOT, 'public'), outDir = join(RO
   const manifest = {};
   for (const file of files) {
     const ext = extname(file).toLowerCase();
-    if (!HASHED_EXT.has(ext)) continue;
+    if (!HASHED_EXT.has(ext) || UNHASHED_FILES.has(file)) continue;
     manifest[file] = hashedName(file, contents.get(file));
   }
 

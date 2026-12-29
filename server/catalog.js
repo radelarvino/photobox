@@ -31,7 +31,7 @@ export const borders = [
       ink: '#4A3B45',
       radius: 1.2,
       inset: { t: 6, r: 6, b: 26, l: 6 },
-      title: 'photobox',
+      title: 'vinbox',
     },
   },
   {
@@ -87,7 +87,7 @@ export const borders = [
       ink: '#F5F2EA',
       radius: 0.8,
       inset: { t: 9, r: 15, b: 9, l: 15 },
-      title: 'PHOTOBOX 400',
+      title: 'VINBOX 400',
     },
   },
   {

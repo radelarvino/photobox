@@ -174,7 +174,7 @@ export function downloadBlob(blob, filename) {
 export function fileName(paper, extension) {
   const date = new Date().toISOString().slice(0, 10);
   const size = paper.nama.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return `photobox-${size}-${date}.${extension}`;
+  return `vinbox-${size}-${date}.${extension}`;
 }
 
 export async function makeThumbnail(canvas, max = 560) {

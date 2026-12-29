@@ -282,7 +282,7 @@ router.get('/photos/:id/download', (req, res, next) => {
   }
 
   const ext = extname(row.file_path).toLowerCase() || '.png';
-  const filename = `photobox-${row.paper_size_id}-${basename(row.file_path, ext)}${ext}`;
+  const filename = `vinbox-${row.paper_size_id}-${basename(row.file_path, ext)}${ext}`;
 
   res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate');
   res.download(absolutePath(row.file_path), filename, (error) => {

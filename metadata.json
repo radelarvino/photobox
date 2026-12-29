@@ -1,0 +1,7 @@
+{
+  "name": "Photobox Web",
+  "description": "Photobox Web — photobooth di browser dengan hasil siap cetak 300 DPI.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

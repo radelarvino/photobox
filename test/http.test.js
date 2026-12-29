@@ -51,7 +51,7 @@ test('header keamanan selalu dikirim', async () => {
   assert.equal(response.status, 200);
 
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
-  assert.equal(response.headers.get('x-frame-options'), 'DENY');
+  assert.equal(response.headers.get('x-frame-options'), null);
   assert.equal(response.headers.get('referrer-policy'), 'same-origin');
   assert.equal(response.headers.get('cross-origin-resource-policy'), 'same-origin');
   assert.equal(response.headers.get('x-powered-by'), null);
@@ -59,7 +59,7 @@ test('header keamanan selalu dikirim', async () => {
   const csp = response.headers.get('content-security-policy');
   assert.match(csp, /default-src 'self'/);
   assert.match(csp, /object-src 'none'/);
-  assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(csp, /frame-ancestors 'self' https:\/\/aistudio\.google\.com/);
 
   const permissions = response.headers.get('permissions-policy');
   assert.match(permissions, /camera=\(self\)/);

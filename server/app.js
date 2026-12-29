@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { unlink } from 'node:fs/promises';
 import catalogRoutes from './routes/catalog.js';
 import photoRoutes from './routes/photos.js';
+import { createShareRoutes, purgeExpiredShares, renderSharePage } from './routes/shares.js';
 import { rateLimit } from './rate-limit.js';
 import { queries } from './db.js';
 import { absolutePath, RETENTION_DAYS } from './storage.js';
@@ -19,6 +20,7 @@ const distDir = join(here, '..', 'dist');
 
 /** Nama berkas ber-hash dari `npm run build`, mis. app.1a2b3c4d.css. */
 const HASHED_ASSET_RE = /\.[0-9a-f]{8}\.(?:css|js|woff2|svg|png|jpe?g|webp|ico)$/i;
+const SHARE_TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Produksi wajib memakai hasil build agar berkas ber-hash dan header
@@ -77,13 +79,23 @@ export function createApp(config = loadConfig()) {
     res.json({
       status: 'ok',
       photos: queries.countPhotos(),
+      shares: queries.countShares(),
       retentionDays: RETENTION_DAYS,
       uptimeSeconds: Math.round(process.uptime()),
       time: new Date().toISOString(),
     });
   });
 
+  app.get('/s/:token', (req, res) => {
+    const token = String(req.params.token ?? '');
+    const row = SHARE_TOKEN_RE.test(token) ? queries.shareByToken(token) : null;
+    const expired = !row || Date.parse(row.expires_at) <= Date.now();
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(expired ? 410 : 200).type('html').send(renderSharePage(row));
+  });
+
   app.use('/api', readLimit, catalogRoutes);
+  app.use('/api', writeLimit, createShareRoutes(config));
   app.use('/api', writeLimit, photoRoutes);
 
   app.use('/api', (req, res) => {
@@ -121,17 +133,20 @@ export function createApp(config = loadConfig()) {
   return app;
 }
 
-/** Hapus foto yang melewati masa retensi (default 30 hari). */
+/** Hapus foto yang melewati masa retensi dan tautan QR lewat 24 jam. */
 export function purgeExpiredPhotos() {
   const rows = queries.expiredPhotos(new Date().toISOString());
-  if (rows.length === 0) return 0;
+  let removed = 0;
 
   for (const row of rows) {
     queries.deletePhoto(row.id);
     for (const file of [row.file_path, row.thumb_path]) {
       if (file) unlink(absolutePath(file)).catch(() => {});
     }
+    removed += 1;
   }
-  console.log(`[photobox] ${rows.length} foto kedaluwarsa dihapus.`);
-  return rows.length;
+  if (removed > 0) {
+    console.log(`[vinbox] ${removed} foto kedaluwarsa dihapus.`);
+  }
+  return removed + purgeExpiredShares();
 }

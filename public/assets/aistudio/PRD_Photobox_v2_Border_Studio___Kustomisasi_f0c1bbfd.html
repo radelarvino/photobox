@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="viewport" content="width=device-width">
+<title>PRD Photobox v2: Border Studio &amp; Kustomisasi</title>
+<style>
+body{max-width:46rem;margin:2rem auto;padding:0 1rem;font:16px/1.6 system-ui,sans-serif;color:#1f1e1d;background:#fff;overflow-wrap:break-word}
+p,h1,h2,h3,h4,h5,h6,li,td,th,figcaption{unicode-bidi:plaintext}
+h1,h2,h3,h4,h5,h6{line-height:1.3}
+img{max-width:100%;height:auto}
+.crop{display:inline-block;position:relative;overflow:hidden;max-width:100%}
+.crop img{position:absolute;max-width:none}
+figure{margin:1.5rem 0}
+figcaption{color:#5e5d59;font-size:.875rem}
+[data-align=center]{display:block;margin-inline:auto;text-align:center}
+[data-align=right]{display:block;margin-left:auto;text-align:right}
+table{border-collapse:collapse;margin:1rem 0}
+th,td{border:1px solid #d1cfc5;padding:.4rem .6rem;vertical-align:top}
+th{background:#f5f4ed;text-align:start}
+table[data-door-borders] :is(th,td){border-width:0}
+table[data-door-borders=horizontal] :is(th,td){border-block-width:1px}
+pre,code{font-family:ui-monospace,monospace;font-size:.875em;background:#f5f4ed}
+pre{padding:1rem;white-space:pre-wrap}
+pre code{font-size:inherit}
+blockquote{margin-inline:0;padding-inline-start:1rem;border-inline-start:3px solid #d1cfc5}
+blockquote[data-callout]{position:relative;padding:10px 16px 10px 44px;border:0;border-radius:12px;background:14px 13px/20px no-repeat;color:#1f1e1d;color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+blockquote[data-callout=info]{background-color:#e5effb;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231757ac' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='10' r='7.376'/%3E%3Ccircle cx='10' cy='6.5' r='.375' fill='%231757ac'/%3E%3Cpath d='M10 9.63V13.38'/%3E%3C/svg%3E")}
+blockquote[data-callout=success]{background-color:#def2e0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23006c10' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='10' r='7.375'/%3E%3Cpath d='M6.75 10.375L9.25 13.125L13.25 7.375'/%3E%3C/svg%3E")}
+blockquote[data-callout=warning]{background-color:#fef6e3;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23794c02' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.958 11.5L12.727 6.24C11.824 4.77 11.373 4.04 10.794 3.79C10.287 3.57 9.713 3.57 9.206 3.79C8.627 4.04 8.176 4.77 7.273 6.24L4.042 11.5C3.063 13.09 2.574 13.89 2.63 14.55C2.679 15.12 2.972 15.64 3.434 15.98C3.964 16.38 4.899 16.38 6.769 16.38L13.231 16.38C15.101 16.38 16.036 16.38 16.566 15.98C17.028 15.64 17.321 15.12 17.37 14.55C17.426 13.89 16.937 13.09 15.958 11.5ZM10 7.62V10.38'/%3E%3Ccircle cx='10' cy='13' r='.375' fill='%23794c02'/%3E%3C/svg%3E")}
+.callout-lead{position:absolute;left:14px;opacity:0}
+blockquote[data-callout]>:first-child{margin-top:0}
+blockquote[data-callout]>:last-child{margin-bottom:0}
+li>p{margin:.25rem 0}
+li[data-checked]{list-style:none}
+li[data-checked]>:is(p,h1,h2,h3,h4,h5,h6):first-child{display:inline}
+mark{background:#fde5b4}
+mark[data-color=green]{background:#c7eac5}
+mark[data-color=blue]{background:#cfe2f9}
+mark[data-color=pink]{background:#f7d3e0}
+mark[data-color=purple]{background:#e0dcf8}
+mark[data-color=grey]{background:#e1e1de}
+mark[data-color=red]{background:#f9bebe}
+mark[data-color=orange]{background:#f7d9ca}
+mark[data-color=teal]{background:#bfeee5}
+[data-bg-deep]{color-scheme:dark;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+[data-bg-deep] a[href]{color:light-dark(#00e,#9dc8f7)}
+[data-bg-deep] code{background:#fff3;background:light-dark(#f5f4ed,#fff3)}
+a mark[data-bg-deep]{text-decoration:underline}
+[data-bg-deep] figcaption{color:inherit}
+[data-bg-deep] :is(pre,:is(mark,th,[data-bg]):not([data-bg-deep])){color-scheme:light;color:#1f1e1d}
+[data-text-color=red]{color:#a42528;color:light-dark(#a42528,#f17778)}
+[data-text-color=yellow]{color:#895902;color:light-dark(#895902,#e49c06)}
+[data-text-color=green]{color:#006c10;color:light-dark(#006c10,#53c556)}
+[data-text-color=teal]{color:#006674;color:light-dark(#006674,#00c2c9)}
+[data-text-color=purple]{color:#5437b8;color:light-dark(#5437b8,#a89af0)}
+[data-text-color=grey]{color:#5e5e5e;color:light-dark(#5e5e5e,#a4a4a4)}
+[data-text-color=orange]{color:#90370f;color:light-dark(#90370f,#f18a59)}
+[data-text-color=pink]{color:#902552;color:light-dark(#902552,#ee7fac)}
+@supports not (color:light-dark(#000,#fff)){[data-bg-deep] [data-text-color]{color:inherit}}
+[data-door-font=sans]{font-family:system-ui}
+[data-door-font=serif]{font-family:Georgia}
+[data-door-font=mono]{font-family:ui-monospace}
+[data-door-font=arial]{font-family:Arial}
+[data-door-font=courier]{font-family:Courier New}
+[data-door-font=georgia]{font-family:Georgia}
+[data-door-font=helvetica]{font-family:Helvetica}
+[data-door-font=times]{font-family:Times New Roman}
+[data-door-font=verdana]{font-family:Verdana}
+</style>
+</head>
+<body>
+<h1 id="prd-photobox-v2-border-studio-kustomisasi">PRD Photobox v2: Border Studio &amp; Kustomisasi</h1>
+<p>Radel Arvino · 29 Desember 2026 · Draf 1 · Repo: radelarvino/photobox</p>
+<h2 id="1-ringkasan">1. Ringkasan</h2>
+<p>Photobox v2 menyatukan dua aplikasi di repo menjadi satu photobooth yang bisa diubah sesuai acara. Fitur utamanya adalah <strong>Border Studio</strong>: pengguna memilih border bawaan, mengubahnya, atau membuat sendiri tanpa menulis kode, lalu menyimpan dan membagikannya.</p>
+<h2 id="2-analisis-kondisi-saat-ini">2. Analisis kondisi saat ini</h2>
+<p>Temuan berasal dari pembacaan README, PRD lama, dan kode utama. 40 tes aplikasi server lulus. Tampilan belum diuji di perangkat asli.</p>
+<table><thead><tr><th>Aspek</th><th>Aplikasi server (root)</th><th>Aplikasi kiosk (<code>kiosk/</code>)</th></tr></thead><tbody><tr><td>Teknologi</td><td>Express, SQLite, Canvas</td><td>Statis, tanpa server</td></tr><tr><td>Border</td><td>12</td><td>8</td></tr><tr><td>Filter / stiker</td><td>10 / 12</td><td>7 / 6</td></tr><tr><td>Cetak</td><td>5 ukuran kertas, multi-cetak, PDF</td><td>5 layout, PNG/JPG</td></tr><tr><td>Keunggulan</td><td>Edit ulang dari galeri</td><td>GIF, QR, panel admin, mode kiosk</td></tr></tbody></table>
+<h3 id="masalah-yang-harus-diperbaiki">Masalah yang harus diperbaiki</h3>
+<table><thead><tr><th>No</th><th>Temuan</th><th>Dampak</th><th>Prioritas</th></tr></thead><tbody><tr><td>1</td><td>Panel admin tetap terbuka jika ditutup tanpa menyimpan</td><td>Tamu berikutnya bisa masuk tanpa PIN</td><td>P0</td></tr><tr><td>2</td><td>QR berisi data URL gambar 48–64 px, bukan tautan unduhan</td><td>Kemungkinan besar tidak bisa dibuka kamera ponsel, dan hasilnya buram</td><td>P0</td></tr><tr><td>3</td><td>Galeri kiosk hanya di memori dan terhapus saat reset</td><td>Foto hilang setelah idle atau muat ulang</td><td>P0</td></tr><tr><td>4</td><td>Cetak dari galeri memakai layout yang sedang aktif, bukan layout foto</td><td>Ukuran kertas bisa salah</td><td>P0</td></tr><tr><td>5</td><td>Border ditulis langsung di kode JavaScript</td><td>Border baru butuh programmer dan deploy ulang</td><td>P0</td></tr><tr><td>6</td><td>Dua basis kode dengan fitur dan katalog berbeda</td><td>Perbaikan harus dikerjakan dua kali</td><td>P1</td></tr><tr><td>7</td><td>GIF 280×280 tanpa border dan hiasan</td><td>Hasil GIF tidak sesuai foto cetak</td><td>P1</td></tr><tr><td>8</td><td>PIN bawaan 2468 disimpan polos di browser</td><td>Mudah ditebak</td><td>P1</td></tr></tbody></table>
+<h2 id="3-tujuan-dan-batasan">3. Tujuan dan batasan</h2>
+<ul><li><p>Sesi foto dari mulai sampai unduh selesai dalam 3 menit atau kurang.</p></li><li><p>Membuat border sederhana selesai dalam 5 menit atau kurang.</p></li><li><p>Pratinjau dan hasil cetak 300 DPI identik.</p></li><li><p>Operator bisa menyiapkan tema acara tanpa mengubah kode.</p></li></ul>
+<p>Di luar cakupan v2: pembayaran, aplikasi mobile native, marketplace border, dan filter wajah AR.</p>
+<p>Angka target di atas adalah usulan dan perlu diuji dengan pengguna.</p>
+<h2 id="4-pengguna">4. Pengguna</h2>
+<table><thead><tr><th>Peran</th><th>Kebutuhan</th></tr></thead><tbody><tr><td>Tamu</td><td>Foto cepat, pilih border, ubah warna dan teks, simpan hasil</td></tr><tr><td>Kreator</td><td>Membuat dan membagikan border sendiri</td></tr><tr><td>Operator acara</td><td>Mengunci tema, logo, pilihan border, dan alur kiosk</td></tr></tbody></table>
+<h2 id="5-arah-arsitektur">5. Arah arsitektur</h2>
+<ul><li><p>Aplikasi <code>kiosk/</code> menjadi dasar karena statis dan mudah di-deploy. Multi-cetak, PDF, 5 ukuran kertas, edit ulang, filter, dan stiker dari aplikasi root dipindahkan ke dalamnya.</p></li><li><p>Semua border menjadi <strong>data JSON</strong>, dibaca oleh satu renderer. 20 border lama dikonversi, bukan dibuang.</p></li><li><p>Foto, border custom, dan galeri disimpan di IndexedDB.</p></li><li><p>Server bersifat opsional dan hanya dipakai untuk QR unduhan dan berbagi. Foto diunggah hanya setelah pengguna setuju.</p></li></ul>
+<h2 id="6-katalog-border-bawaan">6. Katalog border bawaan</h2>
+<p>Target 36 border: 20 hasil konversi ditambah 16 desain baru. Semua warna dan teksnya bisa diubah.</p>
+<table><thead><tr><th>Kategori</th><th>Contoh desain baru</th></tr></thead><tbody><tr><td>Romantis</td><td>Lace Halus, Surat Cinta, Bunga Kering</td></tr><tr><td>Pernikahan</td><td>Janur Modern, Monogram Arch, Marmer Emas</td></tr><tr><td>Nusantara</td><td>Batik Kawung, Mega Mendung, Tenun</td></tr><tr><td>Retro</td><td>Koran Lawas, Kaset, Tiket Bioskop</td></tr><tr><td>Kampus &amp; acara</td><td>ID Card, Wisuda, Poster Festival</td></tr><tr><td>Playful</td><td>Komik, Scrapbook, Jendela Komputer</td></tr><tr><td>Minimal</td><td>Museum Label, Swiss Grid, Garis Tunggal</td></tr></tbody></table>
+<p>Contoh di tabel adalah kandidat; 16 desain final dipilih saat tahap desain. Semua aset harus buatan sendiri atau berlisensi bebas.</p>
+<h2 id="7-border-studio">7. Border Studio</h2>
+<h3 id="tiga-cara-membuat">Tiga cara membuat</h3>
+<ol><li><p><strong>Ubah cepat:</strong> pilih border bawaan, ganti warna, teks, dan logo.</p></li><li><p><strong>Editor lapisan:</strong> susun border dari kosong atau dari duplikat.</p></li><li><p><strong>Impor desain:</strong> unggah PNG transparan dari Canva atau Figma. Area transparan dideteksi sebagai slot foto dan bisa dikoreksi manual.</p></li></ol>
+<h3 id="yang-bisa-diatur">Yang bisa diatur</h3>
+<table><thead><tr><th>Elemen</th><th>Pengaturan</th></tr></thead><tbody><tr><td>Latar</td><td>Warna solid, gradasi, pola, tekstur, atau gambar</td></tr><tr><td>Slot foto</td><td>1–6 slot, posisi, ukuran, rotasi, sudut, bentuk (kotak, bulat, arch, hati), bayangan</td></tr><tr><td>Garis tepi</td><td>Tebal, warna, gaya tunggal, ganda, putus-putus, jahitan, perforasi, atau bergelombang</td></tr><tr><td>Ornamen</td><td>Stiker vektor atau unggahan; skala, rotasi, transparansi, pengulangan di sudut</td></tr><tr><td>Teks</td><td>Nama acara, tanggal, kutipan; 12 font lokal, spasi huruf, lengkung, warna</td></tr><tr><td>Teks otomatis</td><td><code>{acara}</code>, <code>{tanggal}</code>, <code>{jam}</code>, <code>{nomor}</code></td></tr><tr><td>Ukuran</td><td>2×6, 3R, 4R, 5R, A4, postcard</td></tr></tbody></table>
+<h3 id="kemampuan-editor">Kemampuan editor</h3>
+<ul><li><p>Seret, ubah ukuran, dan putar langsung di kanvas, dengan garis bantu dan snap.</p></li><li><p>Daftar lapisan: urutkan, kunci, sembunyikan, duplikat.</p></li><li><p>Undo dan redo minimal 50 langkah, simpan draf otomatis.</p></li><li><p>Pratinjau dengan foto contoh atau foto sesi.</p></li><li><p>Peringatan jika teks tidak terbaca, ornamen menutupi wajah, atau elemen melewati margin potong 3 mm.</p></li><li><p>Ekspor dan impor berkas <code>.photoborder</code> (JSON beserta asetnya).</p></li></ul>
+<h2 id="8-format-data-border">8. Format data border</h2>
+<pre><code class="language-json">{
+  &quot;schema&quot;: 1,
+  &quot;id&quot;: &quot;batik-kawung&quot;,
+  &quot;name&quot;: &quot;Batik Kawung&quot;,
+  &quot;paper&quot;: &quot;2x6&quot;,
+  &quot;canvas&quot;: { &quot;w&quot;: 600, &quot;h&quot;: 1800 },
+  &quot;tokens&quot;: { &quot;paper&quot;: &quot;#f4ead5&quot;, &quot;ink&quot;: &quot;#2b1d14&quot;, &quot;accent&quot;: &quot;#9a5b2f&quot; },
+  &quot;background&quot;: { &quot;type&quot;: &quot;pattern&quot;, &quot;asset&quot;: &quot;kawung&quot;, &quot;color&quot;: &quot;$paper&quot; },
+  &quot;slots&quot;: [
+    { &quot;x&quot;: 40, &quot;y&quot;: 110, &quot;w&quot;: 520, &quot;h&quot;: 460, &quot;radius&quot;: 12, &quot;shape&quot;: &quot;rect&quot; },
+    { &quot;x&quot;: 40, &quot;y&quot;: 590, &quot;w&quot;: 520, &quot;h&quot;: 460, &quot;radius&quot;: 12, &quot;shape&quot;: &quot;rect&quot; },
+    { &quot;x&quot;: 40, &quot;y&quot;: 1070, &quot;w&quot;: 520, &quot;h&quot;: 460, &quot;radius&quot;: 12, &quot;shape&quot;: &quot;rect&quot; }
+  ],
+  &quot;layers&quot;: [
+    { &quot;type&quot;: &quot;text&quot;, &quot;value&quot;: &quot;{acara}&quot;, &quot;x&quot;: 300, &quot;y&quot;: 1630, &quot;size&quot;: 44, &quot;font&quot;: &quot;Bodoni Moda&quot;, &quot;color&quot;: &quot;$ink&quot; }
+  ]
+}</code></pre>
+<p>Berkas impor divalidasi terhadap skema. SVG dibersihkan dari skrip dan tautan luar, dengan batas 5 MB per aset.</p>
+<h2 id="9-fitur-kustomisasi-lain">9. Fitur kustomisasi lain</h2>
+<table><thead><tr><th>Area</th><th>Yang bisa diubah</th></tr></thead><tbody><tr><td>Tema aplikasi</td><td>Warna, font, logo, teks sambutan, gambar latar, mode gelap atau terang</td></tr><tr><td>Alur sesi</td><td>Jumlah jepret, hitung mundur 1–10 detik, ulang foto, langkah yang dilewati</td></tr><tr><td>Kamera</td><td>Cermin, rasio, panduan pose, lampu layar</td></tr><tr><td>Filter</td><td>Kecerahan, kontras, saturasi, kehangatan, grain, simpan sebagai preset</td></tr><tr><td>Suara</td><td>Aktif atau senyap, suara hitung mundur dan rana</td></tr><tr><td>Preset acara</td><td>Seluruh pengaturan disimpan, diekspor, dan dipakai di perangkat lain</td></tr></tbody></table>
+<h2 id="10-upgrade-uiux">10. Upgrade UI/UX</h2>
+<p>Arah visual: <strong>studio foto editorial</strong>. Antarmuka netral dan tenang agar border serta foto menjadi pusat perhatian; warna aksen mengikuti tema acara.</p>
+<table><thead><tr><th>Layar</th><th>Perubahan</th></tr></thead><tbody><tr><td>Beranda</td><td>Satu tombol Mulai besar dan contoh hasil dari tema aktif</td></tr><tr><td>Pilih border</td><td>Galeri dengan kategori, pencarian, favorit, dan pratinjau besar</td></tr><tr><td>Kamera</td><td>Penuh layar, bayangan slot border, penghitung pose, tombol rana besar</td></tr><tr><td>Hasil</td><td>Satu kanvas dengan tab Border, Filter, Hiasan, Teks</td></tr><tr><td>Studio</td><td>Desktop: alat, kanvas, lapisan. Ponsel: kanvas dan panel bawah</td></tr><tr><td>Admin</td><td>Tab Tema, Alur, Border, Cetak, Keamanan</td></tr></tbody></table>
+<ul><li><p>Target sentuh minimal 44 px, kontras teks minimal 4,5:1, dan bisa dipakai dengan keyboard.</p></li><li><p>Animasi 150–300 ms dan mengikuti preferensi kurangi gerak.</p></li><li><p>Setiap kondisi kosong, memuat, dan gagal punya pesan serta tombol tindakan.</p></li></ul>
+<h2 id="11-kebutuhan-fungsional">11. Kebutuhan fungsional</h2>
+<table><thead><tr><th>ID</th><th>Fitur</th><th>Prioritas</th><th>Kriteria terima</th></tr></thead><tbody><tr><td>F1</td><td>Perbaikan temuan 1, 3, dan 4</td><td>P0</td><td>Admin selalu minta PIN; galeri bertahan setelah muat ulang; kertas sesuai foto</td></tr><tr><td>F2</td><td>Renderer border berbasis JSON</td><td>P0</td><td>20 border lama tampil setara di hasil ekspor</td></tr><tr><td>F3</td><td>Ubah cepat border</td><td>P0</td><td>Perubahan tampil di pratinjau dalam 200 ms</td></tr><tr><td>F4</td><td>Editor lapisan</td><td>P0</td><td>Buat, simpan, dan pakai border baru tanpa kode</td></tr><tr><td>F5</td><td>Impor PNG dan <code>.photoborder</code></td><td>P0</td><td>Hasil ekspor lalu impor identik</td></tr><tr><td>F6</td><td>Katalog 36 border</td><td>P1</td><td>Semua lolos cek margin dan kontras</td></tr><tr><td>F7</td><td>Gabungan cetak: multi-cetak dan PDF</td><td>P1</td><td>Ukuran halaman sama dengan kertas</td></tr><tr><td>F8</td><td>QR unduhan lewat server opsional</td><td>P1</td><td>Membuka foto resolusi penuh; tautan kedaluwarsa dalam 24 jam; temuan 2 selesai</td></tr><tr><td>F9</td><td>GIF dan boomerang berbingkai</td><td>P1</td><td>Border dan hiasan ikut tampil</td></tr><tr><td>F10</td><td>Preset acara</td><td>P1</td><td>Bisa dipindahkan antarperangkat</td></tr><tr><td>F11</td><td>PWA offline</td><td>P2</td><td>Sesi foto berjalan tanpa internet setelah dimuat sekali</td></tr></tbody></table>
+<h2 id="12-kebutuhan-non-fungsional">12. Kebutuhan non-fungsional</h2>
+<ul><li><p>Chrome, Edge, Safari, dan Firefox versi terbaru; ponsel, tablet, dan laptop.</p></li><li><p>Muat awal di bawah 2,5 detik pada 4G; render 4R di bawah 3 detik pada ponsel kelas menengah.</p></li><li><p>Foto tetap di perangkat secara bawaan.</p></li><li><p>Pengguna bisa menghapus semua data; mode kiosk menghapus galeri tamu sesuai masa simpan yang diatur operator.</p></li><li><p>Tes otomatis untuk skema, geometri, renderer, dan alur utama.</p></li></ul>
+<h2 id="13-rencana-rilis">13. Rencana rilis</h2>
+<table><thead><tr><th>Fase</th><th>Isi</th><th>Gerbang lanjut</th></tr></thead><tbody><tr><td>0</td><td>Perbaikan bug P0</td><td>Tes lulus</td></tr><tr><td>1</td><td>Penggabungan aplikasi dan renderer JSON</td><td>Border lama setara</td></tr><tr><td>2</td><td>UI baru dan ubah cepat</td><td>Uji 5 pengguna</td></tr><tr><td>3</td><td>Border Studio dan impor</td><td>Border buatan pengguna tercetak benar</td></tr><tr><td>4</td><td>Katalog, QR, GIF, preset, PWA</td><td>Uji di acara nyata</td></tr></tbody></table>
+<h2 id="14-risiko-dan-pertanyaan-terbuka">14. Risiko dan pertanyaan terbuka</h2>
+<ul><li><p>Safari di iOS membatasi memori kanvas dan bisa menghapus penyimpanan browser. Aset besar perlu diperkecil dan ekspor cadangan disediakan.</p></li><li><p>Editor di layar ponsel sempit; versi ponsel cukup untuk edit ringan.</p></li><li><p>PIN di aplikasi statis hanya pencegah iseng, bukan keamanan sungguhan.</p></li></ul>
+<p>Perlu diputuskan:</p>
+<ol><li><p>Apakah border cukup tersimpan per perangkat, atau perlu akun dan galeri komunitas?</p></li><li><p>Server QR memakai Vercel, Render, atau lainnya?</p></li><li><p>Fokus pertama untuk pernikahan, acara kampus, atau umum?</p></li></ol>
+</body>
+</html>

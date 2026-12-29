@@ -1,516 +1,683 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FFF6EC">
-  <meta name="description" content="Photobox Web — photobooth di browser. Ambil foto, pilih border dan filter, unduh hasil siap cetak 300 DPI.">
-  <title>Photobox — photobooth di browser</title>
+  <meta name="theme-color" content="#F7F7F5">
+  <meta name="description" content="Vinbox — studio foto editorial & Border Studio tanpa kode dengan hasil cetak 300 DPI dan tautan unduhan QR.">
+  <title>Vinbox — Studio Foto &amp; Border Studio</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/nunito-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/nunito-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/baloo-2-800-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=2">
-  <link rel="stylesheet" href="css/app.css?v=15">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/fonts/bodoni-moda-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/v2.css">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="i-camera" viewBox="0 0 24 24">
-      <path d="M4 8.5h2.4l1.3-2h8.6l1.3 2H20a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 18.5H4A1.5 1.5 0 0 1 2.5 17v-7A1.5 1.5 0 0 1 4 8.5Z"/>
-      <circle cx="12" cy="13.4" r="3.4"/>
-    </symbol>
-    <symbol id="i-arrow-left" viewBox="0 0 24 24">
-      <path d="M14.5 5.5 8 12l6.5 6.5M8 12h12"/>
-    </symbol>
-    <symbol id="i-arrow-right" viewBox="0 0 24 24">
-      <path d="M9.5 5.5 16 12l-6.5 6.5M16 12H4"/>
-    </symbol>
-    <symbol id="i-download" viewBox="0 0 24 24">
-      <path d="M12 3.5v11m0 0 4.2-4.2M12 14.5 7.8 10.3M4.5 17v2a1.5 1.5 0 0 0 1.5 1.5h12A1.5 1.5 0 0 0 19.5 19v-2"/>
-    </symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24">
-      <path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 12.2A1.5 1.5 0 0 0 8.8 20.5h6.4a1.5 1.5 0 0 0 1.5-1.3L17.5 7M10 11v5.5M14 11v5.5"/>
-    </symbol>
-    <symbol id="i-upload" viewBox="0 0 24 24">
-      <path d="M12 20V9m0 0 4.2 4.2M12 9 7.8 13.2M4.5 6V4.5A1.5 1.5 0 0 1 6 3h12a1.5 1.5 0 0 1 1.5 1.5V6"/>
-    </symbol>
-    <symbol id="i-sound" viewBox="0 0 24 24">
-      <path d="M4 9.5h3.2L12 5.5v13L7.2 14.5H4zM16 9a4.2 4.2 0 0 1 0 6M18.8 6.4a8 8 0 0 1 0 11.2"/>
-    </symbol>
-    <symbol id="i-mute" viewBox="0 0 24 24">
-      <path d="M4 9.5h3.2L12 5.5v13L7.2 14.5H4zM16.5 9.5l5 5m0-5-5 5"/>
-    </symbol>
-    <symbol id="i-sparkle" viewBox="0 0 24 24">
-      <path d="M12 3.5c.6 4.3 2.7 6.4 7 7-4.3.6-6.4 2.7-7 7-.6-4.3-2.7-6.4-7-7 4.3-.6 6.4-2.7 7-7Z"/>
-    </symbol>
-    <symbol id="i-check" viewBox="0 0 24 24">
-      <path d="m5 12.5 4.5 4.5L19 6.5"/>
-    </symbol>
-    <symbol id="i-x" viewBox="0 0 24 24">
-      <path d="M6 6l12 12M18 6 6 18"/>
-    </symbol>
-    <symbol id="i-refresh" viewBox="0 0 24 24">
-      <path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M20 4v4.5h-4.5"/>
-    </symbol>
-    <symbol id="i-image" viewBox="0 0 24 24">
-      <rect x="3" y="4.5" width="18" height="15" rx="2.5"/>
-      <circle cx="8.5" cy="10" r="1.6"/>
-      <path d="m4 17 5-4.5 4 3.2 3-2.4 4 3.7"/>
-    </symbol>
-    <symbol id="i-grid" viewBox="0 0 24 24">
-      <rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/>
-      <rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/>
-      <rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/>
-      <rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>
-    </symbol>
-    <symbol id="i-switch" viewBox="0 0 24 24">
-      <path d="M4 8.5h13.5M14 5l3.5 3.5L14 12M20 15.5H6.5M10 12l-3.5 3.5L10 19"/>
-    </symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24">
-      <rect x="4.5" y="10" width="15" height="10.5" rx="2.5"/>
-      <path d="M8 10V7.5a4 4 0 0 1 8 0V10M12 14v2.5"/>
-    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-6 6 6-6 6"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h3.5l1.5-2.2h8L17.5 8H21v11H3z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8h13m-3-3 3 3-3 3M20 16H7m3-3-3 3 3 3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 19V5m0 0-5 5m5-5 5 5M4 19h16"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-2"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H9a5 5 0 0 0 0 10h2"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
   </svg>
 
+  <div class="screen-flash" id="screen-flash" aria-hidden="true"></div>
+  <iframe id="print-frame" title="Area cetak" hidden></iframe>
+
   <div class="app">
+    <!-- Strict 3-zone Top Bar Contract -->
     <header class="topbar">
-      <button class="brand" data-nav="home" aria-label="Photobox, kembali ke beranda">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48"><path d="M10 16.5h4l2.6-4h14.8l2.6 4h4A3.5 3.5 0 0 1 41.5 20v14A3.5 3.5 0 0 1 38 37.5H10A3.5 3.5 0 0 1 6.5 34V20A3.5 3.5 0 0 1 10 16.5Z" fill="#FF7A9C" stroke="#35283A" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="26.5" r="7" fill="#FFF6EC" stroke="#35283A" stroke-width="3"/><circle cx="24" cy="26.5" r="3" fill="#FFD166" stroke="#35283A" stroke-width="2"/></svg>
-        </span>
-        <span class="brand-text">Photobox</span>
-      </button>
-      <div class="topbar-actions">
-        <button class="btn btn-ghost btn-sm" data-nav="gallery">
-          <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>
-          <span>Galeri</span>
-          <span class="badge" id="gallery-count" hidden>0</span>
-        </button>
-        <button class="icon-btn" id="sound-toggle" aria-pressed="true" aria-label="Matikan suara" title="Suara">
-          <svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg>
-        </button>
+      <button class="brand-link" type="button" data-go="home">Vinbox</button>
+
+      <nav class="topnav" aria-label="Navigasi utama">
+        <button class="nav-link is-active" type="button" data-go="home">Beranda</button>
+        <button class="nav-link" type="button" data-go="catalog">Border</button>
+        <button class="nav-link" type="button" data-go="studio">Studio</button>
+        <button class="nav-link" type="button" data-go="gallery">Galeri</button>
+      </nav>
+
+      <div class="topbar-cta">
+        <button class="btn btn-primary btn-sm" type="button" id="top-start-btn">Mulai Sesi</button>
       </div>
     </header>
 
     <main class="stage">
-      <!-- ===================== BERANDA ===================== -->
-      <section class="screen screen-home is-active" id="screen-home" data-screen="home">
-        <div class="curtain" id="curtain" aria-hidden="true">
-          <div class="curtain-panel curtain-left"></div>
-          <div class="curtain-panel curtain-right"></div>
-          <div class="curtain-rod"></div>
-        </div>
-
-        <div class="home-inner">
-          <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg> photobooth dalam browser</p>
-          <h1 class="home-title" aria-label="Photobox">
-            <span style="--rot:-6deg;--c:var(--pink)">P</span><span style="--rot:4deg;--c:var(--sky)">h</span><span style="--rot:-3deg;--c:var(--butter)">o</span><span style="--rot:5deg;--c:var(--mint)">t</span><span style="--rot:-5deg;--c:var(--lilac)">o</span><span style="--rot:3deg;--c:var(--pink)">b</span><span style="--rot:-4deg;--c:var(--sky)">o</span><span style="--rot:6deg;--c:var(--butter)">x</span>
-          </h1>
-          <p class="home-sub">Pose sepuasnya, pilih border lucu, lalu unduh foto siap cetak 300&nbsp;DPI. Tanpa akun, tanpa ribet.</p>
-
-          <div class="mascot-wrap">
-            <svg class="mascot" id="home-mascot" viewBox="0 0 220 210" role="img" aria-label="Kiko, maskot photobox, melambai">
-              <g class="mascot-bob">
-                <ellipse class="mascot-shadow" cx="110" cy="196" rx="52" ry="9"/>
-                <path class="mascot-arm mascot-arm-left" d="M52 118c-8 6-14 14-16 23" />
-                <path class="mascot-arm mascot-arm-right" d="M168 118c8 5 13 12 15 20" />
-                <path class="mascot-body" d="M110 22c34 0 62 22 62 58 0 22-6 40-18 55-10 12-26 19-44 19s-34-7-44-19c-12-15-18-33-18-55 0-36 28-58 62-58Z"/>
-                <path class="mascot-ear mascot-ear-left" d="M74 34c-6-12-4-22 2-26 8-5 18 2 24 12"/>
-                <path class="mascot-ear mascot-ear-right" d="M146 34c6-12 4-22-2-26-8-5-18 2-24 12"/>
-                <circle class="mascot-cheek" cx="76" cy="116" r="9"/>
-                <circle class="mascot-cheek" cx="144" cy="116" r="9"/>
-                <g class="mascot-eyes">
-                  <ellipse class="mascot-eye" cx="88" cy="96" rx="7.5" ry="9"/>
-                  <ellipse class="mascot-eye" cx="132" cy="96" rx="7.5" ry="9"/>
-                  <circle class="mascot-glint" cx="90.5" cy="92.5" r="2.6"/>
-                  <circle class="mascot-glint" cx="134.5" cy="92.5" r="2.6"/>
-                </g>
-                <path class="mascot-smile" d="M98 116c4 6 8 9 12 9s8-3 12-9"/>
-                <g class="mascot-mouth-open">
-                  <ellipse cx="110" cy="122" rx="9" ry="11" fill="#7A2F49"/>
-                  <ellipse cx="110" cy="126" rx="5.5" ry="5" fill="#FF9DAF"/>
-                </g>
-                <g class="mascot-camera">
-                  <rect x="86" y="140" width="48" height="34" rx="9" fill="#FFF6EC" stroke="#35283A" stroke-width="4"/>
-                  <circle cx="110" cy="157" r="9.5" fill="#8ED3FF" stroke="#35283A" stroke-width="4"/>
-                  <circle cx="110" cy="157" r="3.4" fill="#FFF6EC"/>
-                  <rect x="120" y="146" width="7" height="4" rx="2" fill="#35283A"/>
-                </g>
-                <path class="mascot-star" d="M176 60c1.6 8 4.4 10.8 12.4 12.4-8 1.6-10.8 4.4-12.4 12.4-1.6-8-4.4-10.8-12.4-12.4 8-1.6 10.8-4.4 12.4-12.4Z"/>
-              </g>
-            </svg>
-            <div class="speech" id="home-speech">Halo! Aku Kiko. Siap foto bareng?</div>
-          </div>
-
-          <div class="home-actions">
-            <button class="btn btn-primary btn-xl" id="start-btn">
-              <svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>
-              Mulai foto
-            </button>
-            <button class="btn btn-soft" data-nav="gallery">
-              <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>
-              Lihat galeri
-            </button>
-          </div>
-
-          <ul class="home-facts">
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Hasil 300 DPI</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>12 border, 10 filter</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Multi-cetak 4R &amp; A4</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>PNG, JPG &amp; PDF</li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- ===================== PENGATURAN ===================== -->
-      <section class="screen" id="screen-setup" data-screen="setup" hidden>
-        <div class="screen-head">
-          <button class="icon-btn" data-nav="home" aria-label="Kembali">
-            <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>
-          </button>
-          <div class="screen-head-text">
-            <p class="eyebrow">Langkah 1 dari 2</p>
-            <h2>Atur hasil cetakmu</h2>
-          </div>
-          <span class="camera-pill" id="camera-pill" data-state="loading">
-            <span class="dot"></span><span id="camera-pill-text">Menyiapkan kamera…</span>
-          </span>
-        </div>
-
-        <div class="setup-grid">
-          <section class="card card-wide">
-            <h3><span class="num">1</span> Ukuran kertas</h3>
-            <div class="paper-options" id="paper-options" role="radiogroup" aria-label="Ukuran kertas foto"></div>
-            <p class="hint" id="paper-hint">Semua ukuran dirender 300 DPI dengan margin aman 3 mm.</p>
-          </section>
-
-          <section class="card" id="multi-block" hidden>
-            <h3><span class="num">2</span> Multi-cetak</h3>
-            <div class="multi-options" id="multi-options" role="radiogroup" aria-label="Mode multi-cetak"></div>
-            <p class="hint" id="multi-hint">Pilih beberapa salinan agar satu lembar kertas bisa dipotong menjadi beberapa foto.</p>
-          </section>
-
-          <section class="card">
-            <h3><span class="num">3</span> Jumlah pose</h3>
-            <div class="pose-options" id="pose-options" role="radiogroup" aria-label="Jumlah pose"></div>
-            <p class="hint" id="pose-hint">Setiap pose punya hitung mundur 3 detik dan bisa diulang.</p>
-          </section>
-
-          <section class="card card-wide">
-            <div class="card-head">
-              <h3><span class="num">4</span> Pilih border</h3>
-              <span class="hint" id="border-count"></span>
+      <!-- ===================== 1. BERANDA ===================== -->
+      <section id="view-home" data-view="home">
+        <div class="home-split">
+          <div class="home-copy">
+            <p class="kicker" id="home-event-kicker">Studio Photo Editorial</p>
+            <h1 class="title-display">Abadikan momen.<br><em>Cetak setajam studio.</em></h1>
+            <p class="home-lede" id="home-welcome">Sentuh untuk memulai sesi. Pilih dari 36 border atau rancang sendiri di Border Studio tanpa kode — hasil 300 DPI siap unduh dan cetak.</p>
+            <div class="home-actions">
+              <button class="btn btn-primary btn-lg" type="button" data-go="catalog">Mulai Sesi <svg class="icon"><use href="#i-arrow"/></svg></button>
+              <button class="btn btn-lg" type="button" data-go="studio">Buka Border Studio</button>
             </div>
-            <div class="border-carousel" id="border-carousel" role="radiogroup" aria-label="Border"></div>
-          </section>
+            <div class="home-utility">
+              <button class="btn btn-ghost btn-sm" type="button" id="theme-toggle"><svg class="icon"><use href="#i-sun"/></svg> <span id="theme-label">Mode Gelap</span></button>
+              <button class="btn btn-ghost btn-sm" type="button" id="sound-toggle">Suara: Aktif</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="fullscreen-btn"><svg class="icon"><use href="#i-expand"/></svg> Layar Penuh</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="admin-open-btn"><svg class="icon"><use href="#i-lock"/></svg> Admin</button>
+            </div>
+          </div>
+
+          <div class="home-showcase">
+            <canvas id="home-preview-canvas" class="hero-canvas" aria-label="Contoh cetakan tema aktif"></canvas>
+          </div>
         </div>
 
-        <div class="setup-actions">
-          <div class="selection-summary" id="selection-summary" aria-live="polite"></div>
-          <button class="btn btn-primary btn-lg" id="to-camera">
-            Lanjut ke kamera
-            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+        <div class="facts-strip">
+          <button class="fact" type="button" data-go="catalog">
+            <span class="fact-icon" aria-hidden="true"><svg class="icon"><use href="#i-star"/></svg></span>
+            <strong>36 Border</strong>
+            <span>Format JSON · bebas ubah warna &amp; teks</span>
+          </button>
+          <button class="fact" type="button" data-go="catalog">
+            <span class="fact-icon" aria-hidden="true"><svg class="icon"><use href="#i-print"/></svg></span>
+            <strong>6 Ukuran Kertas</strong>
+            <span>2×6, 3R, 4R, 5R, A4 &amp; Postcard 300 DPI</span>
+          </button>
+          <button class="fact" type="button" data-go="studio">
+            <span class="fact-icon" aria-hidden="true"><svg class="icon"><use href="#i-film"/></svg></span>
+            <strong>Border Studio</strong>
+            <span>Editor lapisan &amp; impor PNG transparan</span>
+          </button>
+          <button class="fact" type="button" data-go="gallery">
+            <span class="fact-icon" aria-hidden="true"><svg class="icon"><use href="#i-qr"/></svg></span>
+            <strong>Galeri &amp; QR 24 Jam</strong>
+            <span>Simpan lokal &amp; bagikan resolusi penuh</span>
           </button>
         </div>
       </section>
 
-      <!-- ===================== KAMERA ===================== -->
-      <section class="screen" id="screen-camera" data-screen="camera" hidden>
-        <div class="screen-head">
-          <button class="icon-btn" id="camera-back" aria-label="Kembali ke pengaturan">
-            <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>
-          </button>
-          <div class="screen-head-text">
-            <p class="eyebrow">Langkah 2 dari 2</p>
-            <h2 id="camera-title">Ambil pose 1 dari 4</h2>
+      <!-- ===================== 2. KATALOG & PENGATURAN ===================== -->
+      <section id="view-catalog" data-view="catalog" hidden>
+        <div class="view-head">
+          <div>
+            <p class="kicker">Langkah 1 dari 3</p>
+            <h2 class="title-section">Pilih ukuran kertas &amp; border</h2>
           </div>
-          <span class="pose-chip" id="pose-chip">0 / 4</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" type="button" data-go="studio">Buat Border Baru</button>
+            <button class="btn btn-primary" type="button" id="catalog-to-camera">Lanjut ke Kamera <svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
         </div>
 
-        <div class="camera-layout">
-          <div class="camera-stage" role="group" aria-label="Photobooth dan tombol kamera">
-            <div class="booth">
-              <div class="booth-top">
-                <span class="booth-label">PHOTOBOOTH</span>
-                <div class="booth-lights" id="booth-lights" aria-hidden="true">
-                  <i></i><i></i><i></i><i></i><i></i>
+        <div class="feature-slot">
+          <div class="feature-slot-head">
+            <p class="panel-heading">Ukuran kertas (300 DPI)</p>
+            <span class="micro">Pilih rasio cetak sebelum sesi foto</span>
+          </div>
+          <div class="paper-bar" id="paper-options" style="margin-bottom:0"></div>
+          <div class="multi-bar" id="multi-bar" hidden style="margin:14px 0 0">
+            <strong class="small">Multi-cetak:</strong>
+            <div class="segmented" id="multi-options"></div>
+            <span class="micro" id="multi-note"></span>
+          </div>
+        </div>
+
+        <div class="feature-slot">
+          <div class="feature-slot-head">
+            <p class="panel-heading">Filter &amp; pencarian border</p>
+            <span class="micro">Klik border untuk memilih · Edit untuk membuka di Studio</span>
+          </div>
+          <div class="catalog-controls">
+            <div class="segmented" id="category-tabs"></div>
+            <label class="field" style="margin:0"><input id="border-search" type="search" placeholder="Cari nama atau tema border…" aria-label="Cari border"></label>
+          </div>
+        </div>
+
+        <div class="border-grid" id="border-grid"></div>
+      </section>
+
+      <!-- ===================== 3. KAMERA ===================== -->
+      <section id="view-camera" data-view="camera" hidden>
+        <div class="view-head">
+          <div>
+            <p class="kicker" id="cam-meta-kicker">Langkah 2 dari 3</p>
+            <h2 class="title-section" id="cam-title">Pose 1 dari 4</h2>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" type="button" data-go="catalog">Ganti Border</button>
+            <button class="btn btn-primary" type="button" id="cam-to-result" disabled>Lihat Hasil <svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+
+        <div class="camera-grid">
+          <div>
+            <div class="camera-frame" id="cam-dropzone">
+              <video id="camera-video" autoplay playsinline muted></video>
+              <div class="slot-guide" id="cam-slot-guide" aria-hidden="true"></div>
+              <div class="countdown-overlay" id="cam-countdown" hidden>3</div>
+              <div class="cam-placeholder" id="cam-placeholder" hidden>
+                <svg class="icon" style="width:36px;height:36px"><use href="#i-camera"/></svg>
+                <strong id="cam-placeholder-title">Kamera belum tersedia</strong>
+                <p class="small muted" id="cam-placeholder-msg" style="max-width:340px;margin:0"></p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+                  <button class="btn btn-sm" type="button" id="cam-retry-btn">Coba Lagi</button>
+                  <label class="btn btn-sm btn-primary" for="cam-upload-input">Unggah Foto</label>
+                  <button class="btn btn-sm" type="button" id="cam-sample-btn">Pakai Foto Contoh</button>
                 </div>
-                <span class="booth-rec"><i></i> LIVE</span>
-              </div>
-              <div class="booth-window" id="booth-window">
-                <video id="camera-video" autoplay playsinline muted></video>
-                <div class="camera-placeholder" id="camera-placeholder">
-                  <svg class="icon icon-lg" aria-hidden="true"><use href="#i-camera"/></svg>
-                  <p>Menyalakan kamera…</p>
-                </div>
-                <div class="countdown" id="countdown" aria-live="assertive" hidden><span>3</span></div>
-                <div class="flash" id="flash" aria-hidden="true"></div>
-                <div class="mirror-badge" id="mirror-badge">kamera depan</div>
-              </div>
-              <div class="booth-bottom">
-                <span id="camera-name">kamera tidak terdeteksi</span>
-                <span class="booth-dots" aria-hidden="true">● ● ●</span>
               </div>
             </div>
 
-            <div class="camera-alert" id="camera-alert" hidden>
-              <div>
-                <strong id="camera-alert-title">Kamera tidak bisa dibuka</strong>
-                <p id="camera-alert-text"></p>
-              </div>
-              <div class="camera-alert-actions">
-                <button class="btn btn-soft btn-sm" id="camera-retry">Coba lagi</button>
-                <button class="btn btn-soft btn-sm" id="camera-upload">
-                  <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg> Unggah foto
-                </button>
+            <div class="cam-toolbar">
+              <span class="small muted" id="cam-status">Menyiapkan kamera…</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-sm" type="button" id="cam-mirror-btn">Cermin: Aktif</button>
+                <button class="btn btn-sm" type="button" id="cam-flip-btn"><svg class="icon"><use href="#i-flip"/></svg> Ganti Kamera</button>
+                <label class="btn btn-sm" for="cam-upload-input"><svg class="icon"><use href="#i-upload"/></svg> Unggah Foto</label>
+                <input id="cam-upload-input" type="file" accept="image/*" multiple hidden>
               </div>
             </div>
-
-            <div class="camera-controls">
-              <button class="btn btn-soft btn-sm camera-side-btn" id="upload-btn">
-                <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
-                <span>Unggah</span>
-              </button>
-              <button class="shutter" id="shutter" aria-label="Ambil foto">
-                <span class="shutter-ring"><span class="shutter-core"></span></span>
-              </button>
-              <button class="btn btn-soft btn-sm camera-side-btn" id="switch-camera">
-                <svg class="icon" aria-hidden="true"><use href="#i-switch"/></svg>
-                <span>Ganti</span>
-              </button>
-            </div>
-            <input type="file" id="upload-input" class="visually-hidden" accept="image/*" multiple aria-label="Unggah foto dari perangkat">
           </div>
 
-          <aside class="shot-panel">
-            <div class="card">
-              <div class="card-head">
-                <h3>Tembakan</h3>
-                <span class="hint" id="shot-progress">0 / 4</span>
+          <aside class="shot-sidebar">
+            <p class="panel-heading">Slot Pose (<span class="tabular" id="cam-shot-progress">0 / 4</span>)</p>
+            <div class="shot-grid" id="cam-shot-grid"></div>
+            <button class="shutter-btn" id="cam-shutter" type="button" aria-label="Ambil foto"><span></span></button>
+            <p class="micro" style="text-align:center;margin-bottom:14px">Tekan tombol rana atau Spasi · klik slot untuk mengulang</p>
+            <button class="btn btn-full btn-sm" id="cam-reset-shots" type="button">Ulang Semua Pose</button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ===================== 4. HASIL & EKSPOR ===================== -->
+      <section id="view-result" data-view="result" hidden>
+        <div class="view-head">
+          <div>
+            <p class="kicker" id="result-meta-kicker">Langkah 3 dari 3 · Siap cetak 300 DPI</p>
+            <h2 class="title-section">Sesuaikan &amp; simpan hasil</h2>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" type="button" data-go="camera">Kembali ke Kamera</button>
+            <button class="btn btn-ink" type="button" id="res-save-gallery">Simpan ke Galeri</button>
+          </div>
+        </div>
+
+        <div class="result-split">
+          <div class="result-canvas-stage">
+            <canvas id="result-canvas" tabindex="0" aria-label="Pratinjau hasil cetak"></canvas>
+          </div>
+
+          <aside class="inspector">
+            <div class="tab-strip" role="tablist">
+              <button class="tab-btn is-active" type="button" data-res-tab="border">Border</button>
+              <button class="tab-btn" type="button" data-res-tab="filter">Filter</button>
+              <button class="tab-btn" type="button" data-res-tab="overlay">Hiasan</button>
+              <button class="tab-btn" type="button" data-res-tab="export">Ekspor</button>
+            </div>
+
+            <!-- Tab Border (Ubah Cepat) -->
+            <div class="tab-pane" data-res-pane="border">
+              <div class="feature-box">
+                <p class="panel-heading">Border &amp; Palet Warna</p>
+                <label class="field"><span>Border aktif</span><select id="res-border-select"></select></label>
+                <div class="field-row-3">
+                  <label class="field"><span>Kertas</span><input id="res-tok-paper" type="color"></label>
+                  <label class="field"><span>Tinta</span><input id="res-tok-ink" type="color"></label>
+                  <label class="field"><span>Aksen</span><input id="res-tok-accent" type="color"></label>
+                </div>
               </div>
-              <div class="shot-list" id="shot-list"></div>
-              <p class="hint" id="shot-hint">Tekan tombol rana besar atau spasi untuk memotret.</p>
-              <div class="shot-actions">
-                <button class="btn btn-ghost btn-sm" id="retake-all">
-                  <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Ulang semua
-                </button>
-                <button class="btn btn-primary" id="to-result" disabled>
-                  Lihat hasil
-                  <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-                </button>
+              <div class="feature-box">
+                <p class="panel-heading">Teks pada Bingkai</p>
+                <label class="field"><span>Nama acara</span><input id="res-var-acara" type="text" maxlength="32" placeholder="Contoh: Pernikahan Raka &amp; Nara"></label>
+                <label class="field"><span>Tanggal</span><input id="res-var-tanggal" type="text" maxlength="28" placeholder="Contoh: 12 Mei 2027"></label>
+                <label class="field"><span>Catatan / kutipan</span><input id="res-var-quote" type="text" maxlength="48" placeholder="Contoh: Simpan malam ini selamanya"></label>
+              </div>
+              <button class="btn btn-sm btn-full" type="button" id="res-open-in-studio">Edit Lanjutan di Border Studio</button>
+            </div>
+
+            <!-- Tab Filter -->
+            <div class="tab-pane" data-res-pane="filter" hidden>
+              <div class="feature-box">
+                <p class="panel-heading">Preset Warna</p>
+                <div class="filter-grid" id="res-filter-grid" style="margin-bottom:0"></div>
+              </div>
+              <div class="feature-box">
+                <p class="panel-heading">Penyesuaian Halus</p>
+                <label class="field"><span>Intensitas <output class="mono" id="res-intensity-val">100%</output></span><input id="res-intensity" type="range" min="0" max="1" step="0.05" value="1"></label>
+                <label class="field"><span>Kecerahan <output class="mono" id="adj-bright-val">100%</output></span><input id="adj-bright" type="range" min="50" max="150" value="100"></label>
+                <label class="field"><span>Kontras <output class="mono" id="adj-contrast-val">100%</output></span><input id="adj-contrast" type="range" min="50" max="160" value="100"></label>
+                <label class="field"><span>Saturasi <output class="mono" id="adj-sat-val">100%</output></span><input id="adj-sat" type="range" min="0" max="180" value="100"></label>
+                <label class="field"><span>Kehangatan <output class="mono" id="adj-warm-val">0</output></span><input id="adj-warm" type="range" min="-40" max="40" value="0"></label>
+                <label class="field"><span>Film Grain <output class="mono" id="adj-grain-val">0</output></span><input id="adj-grain" type="range" min="0" max="50" value="0"></label>
+                <div class="field-row" style="margin-top:10px">
+                  <button class="btn btn-sm" type="button" id="adj-reset-btn">Reset Slider</button>
+                  <button class="btn btn-sm" type="button" id="save-filter-preset-btn">Simpan Preset</button>
+                </div>
               </div>
             </div>
-            <div class="tip-card">
-              <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
-              <p><strong>Tips pose:</strong> dekatkan wajah ke tengah bingkai, cari cahaya dari depan, dan jangan lupa senyum.</p>
+
+            <!-- Tab Hiasan -->
+            <div class="tab-pane" data-res-pane="overlay" hidden>
+              <div class="feature-box">
+                <p class="panel-heading">Stiker &amp; Elemen</p>
+                <p class="micro" style="margin-bottom:10px">Klik stiker untuk menambahkan (maks. 12 item), lalu geser di pratinjau.</p>
+                <div class="sticker-grid" id="res-sticker-grid" style="margin-bottom:0"></div>
+              </div>
+              <div class="feature-box">
+                <p class="panel-heading">Teks Tambahan</p>
+                <form id="res-text-form" style="display:flex;gap:8px">
+                  <input id="res-text-input" type="text" maxlength="40" placeholder="Contoh: Best night ever!" style="flex:1;min-height:38px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink)">
+                  <button class="btn btn-sm" type="submit">Tambah</button>
+                </form>
+              </div>
+              <div class="feature-box">
+                <p class="panel-heading">Pengaturan Hiasan Terpilih</p>
+                <div class="empty-slot-placeholder" id="res-overlay-empty">
+                  <strong>Belum ada hiasan dipilih</strong>
+                  Klik stiker atau teks langsung pada kanvas pratinjau untuk mengubah ukuran atau memutarnya.
+                </div>
+                <div id="res-overlay-tools" hidden>
+                  <label class="field"><span>Ukuran <output class="mono" id="ov-size-val">14%</output></span><input id="ov-size" type="range" min="4" max="34" value="14"></label>
+                  <div class="field-row">
+                    <button class="btn btn-sm" type="button" id="ov-rot-left">Putar -15°</button>
+                    <button class="btn btn-sm" type="button" id="ov-rot-right">Putar +15°</button>
+                  </div>
+                  <button class="btn btn-sm btn-danger btn-full" type="button" id="ov-delete" style="margin-top:8px">Hapus Hiasan Terpilih</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab Ekspor -->
+            <div class="tab-pane" data-res-pane="export" hidden>
+              <div class="feature-box">
+                <p class="panel-heading">Bagikan ke Ponsel</p>
+                <button class="btn btn-primary btn-full" type="button" id="exp-qr"><svg class="icon"><use href="#i-qr"/></svg> Bagikan QR Resolusi Penuh (24 jam)</button>
+                <p class="micro" style="margin-top:8px">Foto hanya diunggah ke server bila Anda menekan tombol di atas.</p>
+              </div>
+              <div class="feature-box">
+                <p class="panel-heading">Cetak &amp; Unduh Berkas</p>
+                <div class="export-stack">
+                  <div class="export-row">
+                    <button class="btn" type="button" id="exp-png"><svg class="icon"><use href="#i-download"/></svg> PNG 300 DPI</button>
+                    <button class="btn" type="button" id="exp-jpg"><svg class="icon"><use href="#i-download"/></svg> JPG 300 DPI</button>
+                  </div>
+                  <div class="export-row">
+                    <button class="btn" type="button" id="exp-pdf"><svg class="icon"><use href="#i-download"/></svg> PDF Asli</button>
+                    <button class="btn" type="button" id="exp-print"><svg class="icon"><use href="#i-print"/></svg> Cetak</button>
+                  </div>
+                </div>
+              </div>
+              <div class="feature-box">
+                <p class="panel-heading">Animasi Berbingkai</p>
+                <div class="export-row">
+                  <button class="btn" type="button" id="exp-gif"><svg class="icon"><use href="#i-film"/></svg> GIF Berbingkai</button>
+                  <button class="btn" type="button" id="exp-boomerang"><svg class="icon"><use href="#i-film"/></svg> Boomerang</button>
+                </div>
+              </div>
             </div>
           </aside>
         </div>
       </section>
 
-      <!-- ===================== HASIL ===================== -->
-      <section class="screen" id="screen-result" data-screen="result" hidden>
-        <div class="screen-head">
-          <button class="icon-btn" id="result-back" aria-label="Kembali ke kamera">
-            <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>
-          </button>
-          <div class="screen-head-text">
-            <p class="eyebrow">Siap dicetak</p>
-            <h2>Hasil fotomu</h2>
+      <!-- ===================== 5. BORDER STUDIO ===================== -->
+      <section id="view-studio" data-view="studio" hidden>
+        <div class="view-head">
+          <div>
+            <p class="kicker">Editor Border JSON Tanpa Kode</p>
+            <h2 class="title-section">Border Studio</h2>
           </div>
-          <span class="dpi-chip" id="dpi-chip">300 DPI</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" type="button" id="st-undo" title="Undo"><svg class="icon"><use href="#i-undo"/></svg> Undo</button>
+            <button class="btn btn-sm" type="button" id="st-redo" title="Redo"><svg class="icon"><use href="#i-redo"/></svg> Redo</button>
+            <button class="btn btn-sm" type="button" id="st-export-file">Ekspor .photoborder</button>
+            <button class="btn btn-primary btn-sm" type="button" id="st-save">Simpan Border</button>
+          </div>
         </div>
 
-        <div class="result-layout">
-          <div class="result-stage">
-            <div class="slot-machine">
-              <div class="slot-mouth" aria-hidden="true"><span></span></div>
-              <div class="result-paper" id="result-paper">
-                <canvas id="preview-canvas" tabindex="0" aria-label="Pratinjau hasil foto" aria-describedby="overlay-help"></canvas>
+        <div class="studio-shell">
+          <!-- Left Panel: Tools, Import, Background, Stroke -->
+          <div class="studio-panel">
+            <div class="feature-box">
+              <p class="panel-heading">Identitas &amp; Kertas</p>
+              <label class="field"><span>Nama border</span><input id="st-name" type="text" maxlength="48" placeholder="Contoh: Monogram Klasik 4R"></label>
+              <div class="field-row">
+                <label class="field"><span>Kategori</span><select id="st-category"></select></label>
+                <label class="field"><span>Kertas</span><select id="st-paper"></select></label>
               </div>
             </div>
-            <p class="result-meta" id="result-meta"></p>
-          </div>
 
-          <aside class="result-panel">
-            <p class="hint edit-note" id="edit-note" hidden></p>
-            <section class="card" id="filter-card">
-              <div class="card-head">
-                <h3>Filter</h3>
-                <span class="hint" id="filter-name">Normal</span>
+            <div class="feature-box">
+              <p class="panel-heading">Token Warna</p>
+              <div class="field-row-3">
+                <label class="field"><span>Kertas</span><input id="st-tok-paper" type="color"></label>
+                <label class="field"><span>Tinta</span><input id="st-tok-ink" type="color"></label>
+                <label class="field"><span>Aksen</span><input id="st-tok-accent" type="color"></label>
               </div>
-              <div class="filter-row" id="filter-row" role="radiogroup" aria-label="Filter foto"></div>
-              <label class="slider-row" for="intensity">
-                <span>Intensitas</span>
-                <output id="intensity-value">100%</output>
-                <input type="range" id="intensity" min="0" max="100" value="100" step="5">
-              </label>
-            </section>
+            </div>
 
-            <section class="card decorate-card" aria-labelledby="decorate-title">
-              <div class="card-head">
-                <h3 id="decorate-title">Hiasan</h3>
-                <span class="hint" id="overlay-count">Belum ada</span>
+            <div class="feature-box">
+              <p class="panel-heading">Tambah Elemen</p>
+              <div class="tool-grid" style="margin-bottom:0">
+                <button class="btn btn-sm" type="button" id="st-add-text">+ Teks</button>
+                <button class="btn btn-sm" type="button" id="st-add-ornament">+ Ornamen</button>
+                <button class="btn btn-sm" type="button" id="st-add-rule">+ Garis</button>
+                <button class="btn btn-sm" type="button" id="st-add-seal">+ Segel</button>
+                <button class="btn btn-sm" type="button" id="st-add-slot">+ Slot Foto</button>
+                <button class="btn btn-sm" type="button" id="st-del-slot">− Slot Foto</button>
               </div>
-              <form class="overlay-form" id="overlay-form">
-                <label class="visually-hidden" for="overlay-text">Teks hiasan</label>
-                <input class="text-input" id="overlay-text" type="text" maxlength="32"
-                  placeholder="Tulis ucapan…" autocomplete="off">
-                <button class="btn btn-soft btn-sm" id="add-text" type="submit">Tambah teks</button>
-              </form>
-              <div class="color-row" id="text-colors" role="group" aria-label="Warna teks"></div>
-              <div class="sticker-grid" id="sticker-grid" role="group" aria-label="Stiker"></div>
-              <p class="hint decorate-hint" id="decorate-hint">Tambahkan teks atau stiker, lalu geser langsung di pratinjau.</p>
-              <div class="overlay-list" id="overlay-list" aria-label="Daftar hiasan"></div>
-              <div class="overlay-tools" id="overlay-tools" hidden>
-                <p class="overlay-selected" id="overlay-selected">Hiasan terpilih</p>
-                <label class="slider-row" for="overlay-size">
-                  <span>Ukuran</span>
-                  <output id="overlay-size-value">12%</output>
-                  <input type="range" id="overlay-size" min="4" max="30" step="1" value="12">
+            </div>
+
+            <div class="feature-box">
+              <p class="panel-heading">Impor Desain</p>
+              <div class="export-stack">
+                <label class="btn btn-sm btn-full" for="st-import-png">Impor PNG Transparan (Canva/Figma)</label>
+                <input id="st-import-png" type="file" accept="image/png" hidden>
+                <label class="btn btn-sm btn-full" for="st-import-svg">Unggah Ornamen SVG / Gambar</label>
+                <input id="st-import-svg" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp" hidden>
+                <label class="btn btn-sm btn-full" for="st-import-file">Impor Berkas .photoborder</label>
+                <input id="st-import-file" type="file" accept=".photoborder,.json" hidden>
+              </div>
+            </div>
+
+            <div class="feature-box">
+              <p class="panel-heading">Latar &amp; Garis Tepi</p>
+              <div class="field-row">
+                <label class="field"><span>Jenis latar</span>
+                  <select id="st-bg-type">
+                    <option value="solid">Solid</option>
+                    <option value="gradient">Gradasi</option>
+                    <option value="pattern">Pola</option>
+                    <option value="texture">Tekstur</option>
+                  </select>
                 </label>
-                <div class="overlay-actions">
-                  <button class="btn btn-soft btn-sm" id="rotate-left" type="button"
-                    aria-label="Putar hiasan ke kiri">↺ Kiri</button>
-                  <button class="btn btn-soft btn-sm" id="rotate-right" type="button"
-                    aria-label="Putar hiasan ke kanan">↻ Kanan</button>
-                  <button class="btn btn-soft btn-sm overlay-delete" id="delete-overlay" type="button">Hapus</button>
-                </div>
+                <label class="field"><span>Aset</span>
+                  <select id="st-bg-asset">
+                    <option value="kawung">Batik Kawung</option>
+                    <option value="megamendung">Mega Mendung</option>
+                    <option value="tenun">Tenun Ikat</option>
+                    <option value="lace">Lace Halus</option>
+                    <option value="diamond">Diamond</option>
+                    <option value="dots">Konfeti</option>
+                    <option value="halftone">Halftone</option>
+                    <option value="grid">Swiss Grid</option>
+                    <option value="paper">Kertas Serat</option>
+                    <option value="marble">Marmer</option>
+                  </select>
+                </label>
               </div>
-              <p class="hint overlay-help" id="overlay-help">Seret hiasan di pratinjau untuk memindahkan.
-                Saat pratinjau fokus, gunakan tombol panah untuk menggeser dan Delete untuk menghapus.</p>
-              <div class="visually-hidden" id="overlay-status" aria-live="polite"></div>
-            </section>
+              <div class="field-row">
+                <label class="field"><span>Gaya tepi</span>
+                  <select id="st-stroke-style">
+                    <option value="none">Tanpa garis</option>
+                    <option value="solid">Tunggal</option>
+                    <option value="double">Ganda</option>
+                    <option value="dashed">Putus-putus</option>
+                    <option value="stitched">Jahitan</option>
+                    <option value="perforated">Perforasi</option>
+                    <option value="wave">Bergelombang</option>
+                  </select>
+                </label>
+                <label class="field"><span>Tebal</span><input id="st-stroke-width" type="number" min="0" max="20" step="0.5" placeholder="2"></label>
+              </div>
+              <div class="field-row">
+                <label class="field"><span>Bentuk slot</span>
+                  <select id="st-slot-shape">
+                    <option value="rect">Kotak</option>
+                    <option value="rounded">Bulat Halus</option>
+                    <option value="arch">Arch</option>
+                    <option value="circle">Lingkaran</option>
+                    <option value="pill">Kapsul</option>
+                    <option value="heart">Hati</option>
+                  </select>
+                </label>
+                <label class="field"><span>Radius</span><input id="st-slot-radius" type="number" min="0" max="120" placeholder="12"></label>
+              </div>
+            </div>
+          </div>
 
-            <section class="card actions-card">
-              <button class="btn btn-primary btn-lg" id="save-btn">
-                <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
-                Simpan ke galeri
-              </button>
-              <div class="download-grid">
-                <button class="btn btn-soft" data-download="png">
-                  <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> PNG
-                </button>
-                <button class="btn btn-soft" data-download="jpg">
-                  <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> JPG
-                </button>
-                <button class="btn btn-soft" data-download="pdf">
-                  <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> PDF
-                </button>
+          <!-- Center Panel: Interactive Canvas & Audit -->
+          <div class="studio-canvas-col">
+            <div class="studio-toolbar">
+              <span class="mono small muted" id="st-canvas-info">1200 × 1800 px · 300 DPI</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-sm" type="button" id="st-toggle-sample">Pakai Foto Sesi</button>
+                <button class="btn btn-sm" type="button" id="st-duplicate">Duplikat Border</button>
+                <button class="btn btn-sm" type="button" id="st-use-now">Pakai Sekarang</button>
               </div>
-              <p class="hint" id="save-status">File 300 DPI sesuai ukuran kertas, margin aman 3 mm.</p>
-              <button class="btn btn-ghost btn-sm" id="to-gallery-btn" hidden>
-                <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg> Lihat di galeri
-              </button>
-              <button class="btn btn-ghost btn-sm" id="retake-btn">
-                <svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg> Foto ulang
-              </button>
-            </section>
-          </aside>
+            </div>
+            <div class="studio-canvas-wrap">
+              <canvas id="studio-canvas" aria-label="Kanvas editor Border Studio"></canvas>
+            </div>
+            <div class="audit-box is-ok" id="st-audit-box">
+              <strong>Audit Kualitas:</strong> Margin aman 3 mm &amp; kontras teks terlihat baik.
+            </div>
+          </div>
+
+          <!-- Right Panel: Layers & Selected Layer Properties -->
+          <div class="studio-panel">
+            <div class="feature-box">
+              <p class="panel-heading">Lapisan (<span class="tabular" id="st-layer-count">0</span>)</p>
+              <div class="layer-list" id="st-layer-list" style="margin-bottom:0"></div>
+            </div>
+
+            <div class="feature-box">
+              <p class="panel-heading">Properti Lapisan</p>
+              <div class="empty-slot-placeholder" id="st-layer-empty">
+                <strong>Belum ada lapisan dipilih</strong>
+                Klik salah satu lapisan di atas atau elemen langsung di kanvas untuk mengubah propertinya.
+              </div>
+              <div id="st-layer-props" hidden>
+                <div id="st-prop-text-group">
+                  <label class="field"><span>Isi teks</span><input id="st-prop-value" type="text" maxlength="80" placeholder="Contoh: {acara} · {tanggal}"></label>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;margin:-4px 0 12px">
+                    <button class="btn btn-sm" type="button" data-insert-var="{acara}">{acara}</button>
+                    <button class="btn btn-sm" type="button" data-insert-var="{tanggal}">{tanggal}</button>
+                    <button class="btn btn-sm" type="button" data-insert-var="{jam}">{jam}</button>
+                    <button class="btn btn-sm" type="button" data-insert-var="{nomor}">{nomor}</button>
+                  </div>
+                  <div class="field-row">
+                    <label class="field"><span>Font</span><select id="st-prop-font"></select></label>
+                    <label class="field"><span>Ukuran</span><input id="st-prop-size" type="number" min="10" max="200" placeholder="32"></label>
+                  </div>
+                  <div class="field-row">
+                    <label class="field"><span>Spasi huruf</span><input id="st-prop-spacing" type="number" min="-4" max="24" step="0.5" placeholder="0"></label>
+                    <label class="field"><span>Lengkung °</span><input id="st-prop-curve" type="number" min="-160" max="160" step="5" placeholder="0"></label>
+                  </div>
+                </div>
+                <div id="st-prop-asset-group" hidden>
+                  <label class="field"><span>Ornamen</span><select id="st-prop-asset"></select></label>
+                  <label class="field"><span>Ukuran</span><input id="st-prop-orn-size" type="number" min="16" max="420" placeholder="56"></label>
+                  <label class="check-row"><input id="st-prop-corners" type="checkbox"> Ulangi di 4 sudut</label>
+                </div>
+                <div class="field-row">
+                  <label class="field"><span>X</span><input id="st-prop-x" type="number" placeholder="600"></label>
+                  <label class="field"><span>Y</span><input id="st-prop-y" type="number" placeholder="900"></label>
+                </div>
+                <div class="field-row">
+                  <label class="field"><span>Rotasi °</span><input id="st-prop-rot" type="number" min="-180" max="180" placeholder="0"></label>
+                  <label class="field"><span>Opasitas</span><input id="st-prop-opacity" type="number" min="0.1" max="1" step="0.05" placeholder="1.00"></label>
+                </div>
+                <label class="field"><span>Warna</span>
+                  <select id="st-prop-color">
+                    <option value="$ink">Token Tinta ($ink)</option>
+                    <option value="$accent">Token Aksen ($accent)</option>
+                    <option value="$paper">Token Kertas ($paper)</option>
+                    <option value="#161614">Hitam Editorial</option>
+                    <option value="#FFFFFF">Putih Bersih</option>
+                  </select>
+                </label>
+                <button class="btn btn-sm btn-danger btn-full" type="button" id="st-prop-delete" style="margin-top:8px">Hapus Lapisan</button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- ===================== GALERI ===================== -->
-      <section class="screen" id="screen-gallery" data-screen="gallery" hidden>
-        <div class="screen-head">
-          <button class="icon-btn" data-nav="home" aria-label="Kembali">
-            <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>
-          </button>
-          <div class="screen-head-text">
-            <p class="eyebrow">Koleksi di perangkat ini</p>
-            <h2>Galeri foto</h2>
+      <!-- ===================== 6. GALERI PERANGKAT ===================== -->
+      <section id="view-gallery" data-view="gallery" hidden>
+        <div class="view-head">
+          <div>
+            <p class="kicker">Tersimpan permanen di perangkat (IndexedDB)</p>
+            <h2 class="title-section">Galeri Foto</h2>
           </div>
-          <button class="icon-btn" id="gallery-refresh" aria-label="Muat ulang galeri">
-            <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" type="button" data-go="catalog">Foto Baru</button>
+          </div>
         </div>
-
-        <div class="retention-note">
-          <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
-          <p>Foto terikat ke perangkat ini dan otomatis dihapus setelah 30 hari. Kamu bisa menghapusnya kapan saja.</p>
-        </div>
-
-        <div class="gallery-grid" id="gallery-grid" aria-live="polite"></div>
-        <div class="gallery-loading" id="gallery-loading" hidden>
-          <span class="spinner" aria-hidden="true"></span>
-          <p>Memuat galeri…</p>
-        </div>
-        <div class="empty-state" id="gallery-empty" hidden>
-          <svg class="icon icon-xl" aria-hidden="true"><use href="#i-image"/></svg>
-          <h3>Belum ada foto tersimpan</h3>
-          <p>Hasil fotomu akan muncul di sini, lengkap dengan border dan filter yang dipakai.</p>
-          <button class="btn btn-primary" data-nav="home" id="gallery-empty-cta">Mulai foto</button>
-        </div>
+        <div id="gallery-content"></div>
       </section>
     </main>
-
-    <footer class="footer">
-      <p>Photobox Web · dibuat dengan kamera, kanvas, dan sedikit konfeti.</p>
-      <button class="link-btn" id="privacy-btn">Privasi &amp; penyimpanan</button>
-    </footer>
   </div>
+
+  <!-- ===================== DIALOG QR SHARE ===================== -->
+  <dialog id="qr-dialog">
+    <div class="dlg-head">
+      <h3>Bagikan QR Resolusi Penuh</h3>
+      <button class="btn btn-ghost btn-icon" type="button" data-close-dialog aria-label="Tutup"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="dlg-body">
+      <div class="qr-wrap" id="qr-consent-pane">
+        <p style="margin:0;max-width:42ch">Foto resolusi penuh akan diunggah sementara ke server Vinbox untuk membuat tautan unduhan QR. Tautan otomatis kedaluwarsa dan dihapus dalam <strong>24 jam</strong>.</p>
+        <button class="btn btn-primary" type="button" id="qr-confirm-upload">Setuju &amp; Buat Tautan QR</button>
+      </div>
+      <div class="qr-wrap" id="qr-ready-pane" hidden>
+        <canvas id="qr-canvas" width="240" height="240" aria-label="Kode QR unduhan foto"></canvas>
+        <div class="qr-url" id="qr-url-text"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+          <button class="btn btn-sm" type="button" id="qr-copy-btn">Salin Tautan</button>
+          <button class="btn btn-sm btn-danger" type="button" id="qr-revoke-btn">Hapus Tautan</button>
+        </div>
+        <p class="micro">Arahkan kamera ponsel ke kode QR untuk mengunduh foto resolusi penuh 300 DPI.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===================== DIALOG ADMIN (AUTO-LOCK + HASHED PIN) ===================== -->
+  <dialog id="admin-dialog">
+    <div class="dlg-head">
+      <h3>Panel Admin &amp; Kiosk</h3>
+      <button class="btn btn-ghost btn-icon" type="button" data-close-dialog aria-label="Tutup"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="dlg-body">
+      <!-- Setup PIN pertama kali -->
+      <form id="admin-setup-form" hidden>
+        <p class="small muted">Belum ada PIN operator di perangkat ini. Buat PIN 4–8 digit (disimpan ter-hash dengan SHA-256 + salt).</p>
+        <label class="field"><span>PIN baru</span><input id="admin-setup-pin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Masukkan 4–8 digit angka" required></label>
+        <label class="field"><span>Konfirmasi PIN</span><input id="admin-setup-confirm" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Ulangi PIN baru" required></label>
+        <button class="btn btn-primary btn-full" type="submit">Simpan PIN &amp; Buka Admin</button>
+      </form>
+
+      <!-- Login PIN -->
+      <form id="admin-pin-form" hidden>
+        <p class="small muted">Masukkan PIN operator untuk membuka pengaturan acara.</p>
+        <label class="field"><span>PIN operator</span><input id="admin-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" required></label>
+        <button class="btn btn-primary btn-full" type="submit">Buka Panel Admin</button>
+      </form>
+
+      <!-- Admin Content (5 Tabs) -->
+      <div id="admin-body" hidden>
+        <div class="segmented" style="margin-bottom:16px">
+          <button class="seg-btn is-active" type="button" data-adm-tab="tema">Tema</button>
+          <button class="seg-btn" type="button" data-adm-tab="alur">Alur</button>
+          <button class="seg-btn" type="button" data-adm-tab="border">Border</button>
+          <button class="seg-btn" type="button" data-adm-tab="cetak">Cetak</button>
+          <button class="seg-btn" type="button" data-adm-tab="keamanan">Keamanan</button>
+        </div>
+
+        <div data-adm-pane="tema">
+          <div class="feature-box">
+            <p class="panel-heading">Tampilan &amp; Identitas Acara</p>
+            <div class="field-row">
+              <label class="field"><span>Mode tampilan</span><select id="adm-theme"><option value="light">Terang Editorial</option><option value="dark">Gelap Studio</option></select></label>
+              <label class="field"><span>Warna aksen</span><input id="adm-accent" type="color"></label>
+            </div>
+            <label class="field"><span>Nama acara</span><input id="adm-event-name" type="text" maxlength="32" placeholder="Contoh: Studio Foto Editorial"></label>
+            <label class="field"><span>Tanggal acara</span><input id="adm-event-date" type="text" maxlength="28" placeholder="Contoh: 12 Mei 2027"></label>
+            <label class="field"><span>Teks sambutan beranda</span><textarea id="adm-welcome" rows="2" placeholder="Tulis pesan singkat untuk tamu di beranda…"></textarea></label>
+          </div>
+          <div class="feature-box">
+            <p class="panel-heading">Logo Acara (Opsional)</p>
+            <div class="field-row">
+              <label class="btn btn-sm" for="adm-logo-input">Unggah Logo Acara</label>
+              <input id="adm-logo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+              <button class="btn btn-sm" type="button" id="adm-clear-logo">Hapus Logo</button>
+            </div>
+          </div>
+        </div>
+
+        <div data-adm-pane="alur" hidden>
+          <div class="feature-box">
+            <p class="panel-heading">Waktu &amp; Jumlah Pose</p>
+            <div class="field-row">
+              <label class="field"><span>Jumlah pose default</span><input id="adm-shots" type="number" min="1" max="6" placeholder="4"></label>
+              <label class="field"><span>Hitung mundur (dtk)</span><input id="adm-countdown" type="number" min="1" max="10" placeholder="3"></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Reset idle (dtk)</span><input id="adm-idle" type="number" min="20" max="600" placeholder="90"></label>
+              <label class="field"><span>Retensi galeri (hari)</span><input id="adm-retention" type="number" min="1" max="365" placeholder="30"></label>
+            </div>
+          </div>
+          <div class="feature-box">
+            <p class="panel-heading">Perilaku Kamera</p>
+            <label class="check-row"><input id="adm-allow-retake" type="checkbox"> Izinkan tamu mengulang foto</label>
+            <label class="check-row"><input id="adm-sound" type="checkbox"> Aktifkan efek suara rana &amp; hitung mundur</label>
+            <label class="check-row"><input id="adm-mirror" type="checkbox"> Cermin kamera depan</label>
+            <label class="check-row"><input id="adm-screen-light" type="checkbox"> Efek lampu layar saat jepret</label>
+          </div>
+        </div>
+
+        <div data-adm-pane="border" hidden>
+          <div class="feature-box">
+            <p class="panel-heading">Visibilitas Border untuk Tamu</p>
+            <p class="small muted" style="margin:0 0 10px">Aktifkan atau nonaktifkan border yang boleh dipilih tamu.</p>
+            <div class="border-check-list" id="adm-border-list"></div>
+          </div>
+          <div class="feature-box">
+            <p class="panel-heading">Preset Acara</p>
+            <div class="field-row">
+              <button class="btn btn-sm" type="button" id="adm-export-preset">Ekspor Preset Acara</button>
+              <label class="btn btn-sm" for="adm-import-preset">Impor Preset Acara</label>
+              <input id="adm-import-preset" type="file" accept=".json" hidden>
+            </div>
+          </div>
+        </div>
+
+        <div data-adm-pane="cetak" hidden>
+          <div class="feature-box">
+            <p class="panel-heading">Pengaturan Bawaan Cetak</p>
+            <label class="field"><span>Ukuran kertas default</span><select id="adm-default-paper"></select></label>
+            <label class="field"><span>Border default</span><select id="adm-default-border"></select></label>
+          </div>
+        </div>
+
+        <div data-adm-pane="keamanan" hidden>
+          <div class="feature-box">
+            <p class="panel-heading">Akses Operator</p>
+            <label class="field"><span>Ganti PIN (kosongkan jika tetap)</span><input id="adm-new-pin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="PIN baru 4–8 digit (opsional)"></label>
+            <p class="micro">Panel admin selalu terkunci otomatis setiap kali ditutup, menekan Escape, atau klik di luar dialog.</p>
+          </div>
+          <div class="feature-box">
+            <p class="panel-heading">Zona Penyimpanan Lokal</p>
+            <button class="btn btn-danger btn-sm btn-full" type="button" id="adm-wipe-all">Hapus Semua Data Perangkat</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">
+          <button class="btn" type="button" data-close-dialog>Tutup &amp; Kunci</button>
+          <button class="btn btn-primary" type="button" id="adm-save-btn">Simpan Pengaturan</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <div class="busy" id="busy" hidden>
-    <div class="busy-card">
-      <div class="spinner" aria-hidden="true"></div>
-      <p id="busy-text">Menyiapkan file…</p>
-    </div>
-  </div>
-
-  <dialog class="dialog" id="lightbox">
-    <div class="lightbox-inner">
-      <button class="icon-btn dialog-close" data-close aria-label="Tutup">
-        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-      <div class="lightbox-stage">
-        <button class="icon-btn lightbox-nav" id="lightbox-prev" aria-label="Foto sebelumnya">
-          <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>
-        </button>
-        <img id="lightbox-img" alt="Foto tersimpan">
-        <button class="icon-btn lightbox-nav" id="lightbox-next" aria-label="Foto berikutnya">
-          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-        </button>
-      </div>
-      <div class="lightbox-meta">
-        <div>
-          <p class="eyebrow" id="lightbox-title"></p>
-          <p class="hint" id="lightbox-sub"></p>
-        </div>
-        <div class="lightbox-actions">
-          <button class="btn btn-soft btn-sm" id="lightbox-edit" hidden>
-            <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg> Edit ulang
-          </button>
-          <button class="btn btn-primary btn-sm" id="lightbox-download">
-            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Unduh
-          </button>
-          <button class="btn btn-danger btn-sm" id="lightbox-delete">
-            <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg> Hapus
-          </button>
-        </div>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog class="dialog" id="privacy-dialog">
-    <div class="dialog-inner">
-      <button class="icon-btn dialog-close" data-close aria-label="Tutup">
-        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-      <h2>Privasi &amp; penyimpanan</h2>
-      <ul class="privacy-list">
-        <li><strong>Kamera hanya aktif saat kamu izinkan.</strong> Pratinjau kamera diproses di browser, bukan dikirim ke server.</li>
-        <li><strong>Foto hanya diunggah saat kamu menekan “Simpan ke galeri”.</strong> Kalau hanya mengunduh, file dibuat di perangkatmu dan tidak disimpan di server.</li>
-        <li><strong>Galeri terikat ke perangkat ini.</strong> Kami memakai ID anonim di localStorage, bukan akun atau email.</li>
-        <li><strong>Retensi 30 hari.</strong> Foto tersimpan otomatis dihapus setelah 30 hari, atau bisa kamu hapus sendiri kapan saja.</li>
-        <li><strong>Tanpa pembayaran atau iklan.</strong> Data tidak dijual atau dibagikan.</li>
-      </ul>
-      <p class="hint">Akses kamera browser hanya berfungsi di <code>localhost</code> atau koneksi HTTPS.</p>
-      <button class="btn btn-primary" data-close>Tutup</button>
-    </div>
-  </dialog>
-
-  <script type="module" src="js/main.js?v=15"></script>
+  <script src="js/vendor/qrcode.js"></script>
+  <script type="module" src="js/v2/app.js"></script>
 </body>
 </html>

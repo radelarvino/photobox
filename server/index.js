@@ -19,7 +19,7 @@ function localAddress() {
 const server = app.listen(config.port, config.host, () => {
   const lan = localAddress();
   console.log('');
-  console.log('  📸  Photobox Web siap dipakai');
+  console.log('  📸  Vinbox Web siap dipakai');
   if (config.production) {
     console.log(`      Mode    : produksi (${config.host}:${config.port})`);
     if (config.publicOrigin) console.log(`      Publik  : ${config.publicOrigin}`);
@@ -42,7 +42,7 @@ let shuttingDown = false;
 function shutdown(signal) {
   if (shuttingDown) return;
   shuttingDown = true;
-  console.log(`[photobox] ${signal} diterima, menutup server…`);
+  console.log(`[vinbox] ${signal} diterima, menutup server…`);
   clearInterval(timer);
   server.close(() => {
     try {
