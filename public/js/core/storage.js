@@ -29,7 +29,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   defaultBorderId: 'ivory-letterpress',
   disabledBorderIds: [],
   favoriteBorderIds: ['ivory-letterpress', 'batik-kawung', 'polaroid'],
-  pinHash: null, // { salt, hash } — dibuat operator pada akses pertama
+  pinHash: null, // { alg: 'pbkdf2-sha256', iter, salt, hash } — dibuat operator pada akses pertama
+  pinFailCount: 0,
+  pinLockUntil: 0,
   sessionCounter: 1,
 });
 
@@ -86,26 +88,68 @@ function tx(storeName, mode, fn) {
   );
 }
 
-/** Hash PIN menggunakan Web Crypto SHA-256 + salt acak (tidak pernah teks polos). */
-export async function hashPin(pin, existingSalt = null) {
+const PIN_ITERATIONS = 120_000;
+
+function timingSafeEqualB64(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+/** Hash PIN menggunakan Web Crypto PBKDF2-HMAC-SHA-256 + salt acak 16 byte. */
+export async function hashPin(pin, existingSalt = null, iterations = PIN_ITERATIONS) {
   const saltBytes = existingSalt
     ? Uint8Array.from(atob(existingSalt), (c) => c.charCodeAt(0))
     : crypto.getRandomValues(new Uint8Array(16));
   const enc = new TextEncoder();
-  const data = new Uint8Array(saltBytes.length + enc.encode(pin).length);
-  data.set(saltBytes, 0);
-  data.set(enc.encode(pin), saltBytes.length);
-  const digest = await crypto.subtle.digest('SHA-256', data);
+  const baseKey = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(String(pin ?? '')),
+    { name: 'PBKDF2' },
+    false,
+    ['deriveBits'],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      hash: 'SHA-256',
+      salt: saltBytes,
+      iterations,
+    },
+    baseKey,
+    256,
+  );
   return {
+    alg: 'pbkdf2-sha256',
+    iter: iterations,
     salt: btoa(String.fromCharCode(...saltBytes)),
-    hash: btoa(String.fromCharCode(...new Uint8Array(digest))),
+    hash: btoa(String.fromCharCode(...new Uint8Array(bits))),
   };
+}
+
+async function legacyHashPin(pin, existingSalt) {
+  const saltBytes = Uint8Array.from(atob(existingSalt), (c) => c.charCodeAt(0));
+  const enc = new TextEncoder();
+  const encodedPin = enc.encode(String(pin ?? ''));
+  const data = new Uint8Array(saltBytes.length + encodedPin.length);
+  data.set(saltBytes, 0);
+  data.set(encodedPin, saltBytes.length);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return btoa(String.fromCharCode(...new Uint8Array(digest)));
 }
 
 export async function verifyPin(pin, record) {
   if (!record?.salt || !record?.hash) return false;
-  const check = await hashPin(String(pin ?? ''), record.salt);
-  return check.hash === record.hash;
+  if (record.alg === 'pbkdf2-sha256' && Number(record.iter) >= 10_000) {
+    const check = await hashPin(pin, record.salt, Number(record.iter));
+    return timingSafeEqualB64(check.hash, record.hash);
+  }
+  // Kompatibilitas mundur bagi PIN lama (akan ditingkatkan otomatis saat login berhasil)
+  const legacyHash = await legacyHashPin(pin, record.salt);
+  return timingSafeEqualB64(legacyHash, record.hash);
 }
 
 export const localStore = {

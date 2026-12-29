@@ -2,7 +2,7 @@ import { computeLayout, coverRect, paperPixels } from './layout.js';
 import { computeTiles } from './multi.js';
 import { drawBorder, borderBackground } from './borders.js';
 import { detectCanvasFilter, applyFilterPixels } from './filters.js';
-import { drawOverlays, drawOverlaySelection } from './overlays.js';
+import { drawOverlays, drawOverlaySelection } from '../features/renderer/overlays.js';
 
 function roundRectPath(ctx, x, y, w, h, r) {
   const radius = Math.max(0, Math.min(r, w / 2, h / 2));

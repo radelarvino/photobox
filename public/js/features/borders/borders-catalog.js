@@ -4,7 +4,7 @@
  * - 8 konversi border dari aplikasi kiosk
  * - 16 desain baru (Romantis, Pernikahan, Nusantara, Retro, Kampus & Acara, Playful, Minimal)
  */
-import { defaultSlotsFor, paperById } from './papers.js';
+import { defaultSlotsFor, paperById } from '../papers/papers.js';
 
 function makeBorder({
   id,

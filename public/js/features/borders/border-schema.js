@@ -2,7 +2,7 @@
  * Skema Border JSON v1, validator, sanitasi SVG, cek kontras WCAG,
  * dan audit kualitas margin 3 mm untuk Border Studio.
  */
-import { SAFE_MARGIN_PX } from './papers.js';
+import { SAFE_MARGIN_PX } from '../papers/papers.js';
 
 export const BORDER_SCHEMA_VERSION = 1;
 export const MAX_ASSET_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -97,6 +97,9 @@ export function sanitizeSvg(rawSvg) {
   if (rawSvg.length > MAX_ASSET_BYTES) {
     throw new Error('Ukuran SVG melebihi batas 5 MB.');
   }
+  if (/<!ENTITY\b/i.test(rawSvg)) {
+    throw new Error('Deklarasi entitas XML tidak diizinkan.');
+  }
   let svg = rawSvg
     .replace(/^\uFEFF/, '')
     .replace(/<\?xml[\s\S]*?\?>/gi, '')
@@ -106,9 +109,17 @@ export function sanitizeSvg(rawSvg) {
     .replace(/<script\b[^>]*\/?>/gi, '')
     .replace(/<foreignObject\b[\s\S]*?<\/foreignObject>/gi, '')
     .replace(/<iframe\b[\s\S]*?<\/iframe>/gi, '')
+    .replace(/<object\b[\s\S]*?<\/object>/gi, '')
+    .replace(/<embed\b[^>]*\/?>/gi, '')
+    .replace(/<link\b[^>]*\/?>/gi, '')
+    .replace(/<meta\b[^>]*\/?>/gi, '')
+    .replace(/<animate\b[\s\S]*?(?:<\/animate>|\/?>)/gi, '')
+    .replace(/<set\b[^>]*\/?>/gi, '')
     .replace(/<style\b[\s\S]*?<\/style>/gi, '')
     .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
     .replace(/\s+(?:xlink:)?href\s*=\s*(?:"(?!#)[^"]*"|'(?!#)[^']*'|[^\s>]+)/gi, '')
+    .replace(/\s+src\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(?:javascript|vbscript|data)\s*:/gi, '')
     .replace(/url\(\s*['"]?(?!#)[^'")]+['"]?\s*\)/gi, 'none')
     .trim();
 
@@ -122,11 +133,24 @@ export function isValidHex(value) {
   return typeof value === 'string' && /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(value.trim());
 }
 
+function hasDangerousKey(obj) {
+  if (!obj || typeof obj !== 'object') return false;
+  for (const key of Object.keys(obj)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') return true;
+    const val = obj[key];
+    if (val && typeof val === 'object' && hasDangerousKey(val)) return true;
+  }
+  return false;
+}
+
 /** Validasi dan normalisasi definisi border JSON skema v1. */
 export function validateBorder(input) {
   const errors = [];
-  if (!input || typeof input !== 'object') {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return { valid: false, errors: ['Definisi border harus berupa objek JSON.'], border: null };
+  }
+  if (hasDangerousKey(input)) {
+    return { valid: false, errors: ['Berkas border mengandung kunci yang tidak diizinkan.'], border: null };
   }
 
   const schema = Number(input.schema ?? 1);

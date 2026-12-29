@@ -4,15 +4,17 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { unlink } from 'node:fs/promises';
-import catalogRoutes from './routes/catalog.js';
-import photoRoutes from './routes/photos.js';
-import { createShareRoutes, purgeExpiredShares, renderSharePage } from './routes/shares.js';
-import { rateLimit } from './rate-limit.js';
-import { queries } from './db.js';
-import { absolutePath, RETENTION_DAYS } from './storage.js';
-import { loadConfig } from './config.js';
-import { requestLogger } from './logger.js';
-import { securityHeaders, httpsRedirect } from './security.js';
+import catalogRoutes from './features/catalog/catalog.routes.js';
+import photoRoutes from './features/photos/photos.routes.js';
+import { createShareRoutes } from './features/shares/shares.routes.js';
+import { purgeExpiredShares } from './features/shares/shares.service.js';
+import { renderSharePage } from './features/shares/shares.view.js';
+import { rateLimit } from './core/rate-limit.js';
+import { queries } from './core/database.js';
+import { absolutePath, RETENTION_DAYS } from './core/storage.js';
+import { loadConfig } from './core/config.js';
+import { requestLogger } from './core/logger.js';
+import { securityHeaders, httpsRedirect, sameOriginGuard } from './core/security.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '..', 'public');
@@ -52,8 +54,18 @@ export function createApp(config = loadConfig()) {
   app.use('/api', (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Vary', 'X-Session-Id');
+    // Tolak payload XML mentah untuk menutup permukaan serangan XXE.
+    const ct = String(req.get('content-type') || '').toLowerCase();
+    if (ct.includes('application/xml') || ct.includes('text/xml')) {
+      return res.status(415).json({
+        error: 'Format XML tidak didukung.',
+        code: 'UNSUPPORTED_MEDIA_TYPE',
+        requestId: req.id,
+      });
+    }
     next();
   });
+  app.use('/api', sameOriginGuard(config));
 
   const staticRoot = resolveStatic(config);
   app.use(
@@ -86,11 +98,12 @@ export function createApp(config = loadConfig()) {
     });
   });
 
-  app.get('/s/:token', (req, res) => {
+  app.get('/s/:token', readLimit, (req, res) => {
     const token = String(req.params.token ?? '');
     const row = SHARE_TOKEN_RE.test(token) ? queries.shareByToken(token) : null;
     const expired = !row || Date.parse(row.expires_at) <= Date.now();
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.status(expired ? 410 : 200).type('html').send(renderSharePage(row));
   });
 

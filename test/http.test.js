@@ -10,8 +10,8 @@ process.env.PHOTOBOX_DB = join(root, 'photobox.db');
 process.env.PHOTOBOX_UPLOAD_DIR = join(root, 'uploads');
 
 const { createApp } = await import('../server/app.js');
-const { loadConfig } = await import('../server/config.js');
-const { default: db } = await import('../server/db.js');
+const { loadConfig } = await import('../server/core/config.js');
+const { default: db } = await import('../server/core/database.js');
 
 /** Jalankan aplikasi dengan konfigurasi khusus di port acak. */
 async function start(overrides = {}) {

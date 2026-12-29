@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MULTI_MODES, modesFor, modeFor, computeTiles } from '../public/js/multi.js';
+import { MULTI_MODES, modesFor, modeFor, computeTiles } from '../public/js/legacy/multi.js';
 
 /** Kertas uji sesuai katalog 300 DPI. */
 const PAPERS = {

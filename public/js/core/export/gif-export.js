@@ -2,8 +2,8 @@
  * Ekspor GIF dan Boomerang BERBINGKAI (border, filter, dan hiasan ikut tampil).
  * Memperbaiki temuan P1 #7 (GIF sebelumnya 280×280 polos tanpa border).
  */
-import { GIFEncoder, quantize, applyPalette } from '../vendor/gifenc.esm.js';
-import { renderDesignCanvas } from './renderer.js';
+import { GIFEncoder, quantize, applyPalette } from '../../vendor/gifenc.esm.js';
+import { renderDesignCanvas } from '../../features/renderer/renderer.js';
 
 export async function makeFramedGif({
   border,

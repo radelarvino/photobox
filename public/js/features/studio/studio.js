@@ -10,11 +10,11 @@ import {
   MAX_ASSET_BYTES,
   sanitizeSvg,
   validateBorder,
-} from './border-schema.js';
-import { defaultSlotsFor, paperById, PAPERS } from './papers.js';
-import { getSampleShots, renderDesignCanvas } from './renderer.js';
-import { detectTransparentSlots } from './slot-detect.js';
-import { STICKERS } from '../overlays.js';
+} from '../borders/border-schema.js';
+import { defaultSlotsFor, paperById, PAPERS } from '../papers/papers.js';
+import { getSampleShots, renderDesignCanvas } from '../renderer/renderer.js';
+import { detectTransparentSlots } from '../borders/slot-detect.js';
+import { STICKERS } from '../renderer/overlays.js';
 
 const clone = (obj) => JSON.parse(JSON.stringify(obj));
 const MAX_HISTORY = 50;

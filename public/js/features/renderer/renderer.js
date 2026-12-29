@@ -2,10 +2,10 @@
  * Renderer tunggal berbasis data JSON skema v1 untuk pratinjau, cetak 300 DPI,
  * multi-cetak, dan GIF/boomerang berbingkai.
  */
-import { expandTemplate, resolveToken, scaleBorderToCanvas } from './border-schema.js';
-import { computeMultiTiles, paperById, multiModeFor } from './papers.js';
-import { buildFilterCss, DEFAULT_ADJUST, drawGrain } from './filters-v2.js';
-import { drawSticker, drawOverlays } from '../overlays.js';
+import { expandTemplate, resolveToken, scaleBorderToCanvas } from '../borders/border-schema.js';
+import { computeMultiTiles, paperById, multiModeFor } from '../papers/papers.js';
+import { buildFilterCss, DEFAULT_ADJUST, drawGrain } from '../filters/filters.js';
+import { drawSticker, drawOverlays } from './overlays.js';
 
 const imageCache = new Map();
 

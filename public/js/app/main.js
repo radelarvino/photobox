@@ -3,18 +3,18 @@
  * Menyatukan fitur root & kiosk di atas renderer border JSON skema v1,
  * penyimpanan lokal IndexedDB, dan QR unduhan resolusi penuh lewat Express.
  */
-import { BUILTIN_BORDERS, builtinBorderById } from './borders-catalog.js';
-import { CATEGORIES, validateBorder } from './border-schema.js';
-import { DEFAULT_SETTINGS, hashPin, localStore, verifyPin } from './db.js';
-import { DEFAULT_ADJUST, FILTERS_V2, filterV2ById } from './filters-v2.js';
-import { makeFramedGif } from './gif-export.js';
-import { multiModeFor, multiModesFor, paperById, PAPERS } from './papers.js';
-import { getSampleShots, renderSheet } from './renderer.js';
-import { createBorderStudio } from './studio.js';
-import { Camera, describeCameraError } from '../camera.js';
-import { Sound } from '../audio.js';
-import { buildExport, downloadBlob, makeThumbnail } from '../export.js';
-import { drawSticker, hitTestOverlay, STICKERS } from '../overlays.js';
+import { BUILTIN_BORDERS, builtinBorderById } from '../features/borders/borders-catalog.js';
+import { CATEGORIES, validateBorder } from '../features/borders/border-schema.js';
+import { DEFAULT_SETTINGS, hashPin, localStore, verifyPin } from '../core/storage.js';
+import { DEFAULT_ADJUST, FILTERS_V2, filterV2ById } from '../features/filters/filters.js';
+import { makeFramedGif } from '../core/export/gif-export.js';
+import { multiModeFor, multiModesFor, paperById, PAPERS } from '../features/papers/papers.js';
+import { getSampleShots, renderSheet } from '../features/renderer/renderer.js';
+import { createBorderStudio } from '../features/studio/studio.js';
+import { Camera, describeCameraError } from '../core/media/camera.js';
+import { Sound } from '../core/media/audio.js';
+import { buildExport, downloadBlob, makeThumbnail } from '../core/export/export.js';
+import { drawSticker, hitTestOverlay, STICKERS } from '../features/renderer/overlays.js';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -46,6 +46,7 @@ const state = {
   customVars: { acara: '', tanggal: '', quote: '' },
   editingPhotoId: null,
   activeShareToken: null,
+  activeShareSecret: null,
   pendingShareCanvas: null,
   idleTimer: null,
 };
@@ -601,9 +602,27 @@ function printCanvasWithPaper(canvas, paperId) {
   const frame = $('#print-frame');
   const doc = frame.contentDocument;
   const data = canvas.toDataURL('image/png');
-  doc.open();
-  doc.write(`<!doctype html><html><head><meta charset="utf-8"><style>@page{size:${paper.lebarMm}mm ${paper.tinggiMm}mm;margin:0}html,body{margin:0;padding:0;background:#fff}img{display:block;width:100%;height:auto;max-height:100vh;object-fit:contain}</style></head><body><img src="${data}" alt="Cetakan Vinbox"></body></html>`);
-  doc.close();
+  if (!data.startsWith('data:image/png;base64,')) {
+    toast('Data gambar cetak tidak valid.', 'error');
+    return;
+  }
+  doc.replaceChildren();
+  const html = doc.createElement('html');
+  const head = doc.createElement('head');
+  const meta = doc.createElement('meta');
+  meta.setAttribute('charset', 'utf-8');
+  const style = doc.createElement('style');
+  const wMm = Number(paper.lebarMm) || 100;
+  const hMm = Number(paper.tinggiMm) || 150;
+  style.textContent = `@page{size:${wMm}mm ${hMm}mm;margin:0}html,body{margin:0;padding:0;background:#fff}img{display:block;width:100%;height:auto;max-height:100vh;object-fit:contain}`;
+  head.append(meta, style);
+  const body = doc.createElement('body');
+  const img = doc.createElement('img');
+  img.src = data;
+  img.alt = 'Cetakan Vinbox';
+  body.append(img);
+  html.append(head, body);
+  doc.append(html);
   setTimeout(() => {
     try {
       frame.contentWindow.focus();
@@ -732,6 +751,7 @@ let pendingQrPayload = null;
 function openQrDialog(blob, paperName, borderName) {
   pendingQrPayload = { blob, paperName, borderName };
   state.activeShareToken = null;
+  state.activeShareSecret = null;
   $('#qr-consent-pane').hidden = false;
   $('#qr-ready-pane').hidden = true;
   $('#qr-dialog').showModal();
@@ -1113,6 +1133,7 @@ function bindEvents() {
       if (!res.ok) throw new Error('Gagal membuat tautan QR.');
       const data = await res.json();
       state.activeShareToken = data.token;
+      state.activeShareSecret = data.deleteSecret || null;
       $('#qr-consent-pane').hidden = true;
       $('#qr-ready-pane').hidden = false;
       $('#qr-url-text').textContent = data.url;
@@ -1131,8 +1152,12 @@ function bindEvents() {
   });
   $('#qr-revoke-btn').addEventListener('click', async () => {
     if (!state.activeShareToken) return;
-    await fetch(`/api/shares/${encodeURIComponent(state.activeShareToken)}`, { method: 'DELETE' }).catch(() => {});
+    await fetch(`/api/shares/${encodeURIComponent(state.activeShareToken)}`, {
+      method: 'DELETE',
+      headers: state.activeShareSecret ? { 'X-Share-Secret': state.activeShareSecret } : {},
+    }).catch(() => {});
     state.activeShareToken = null;
+    state.activeShareSecret = null;
     $('#qr-dialog').close();
     toast('Tautan QR dihapus.');
   });
@@ -1163,12 +1188,38 @@ function bindEvents() {
   });
   $('#admin-pin-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const ok = await verifyPin($('#admin-pin-input').value.trim(), state.settings.pinHash);
+    const now = Date.now();
+    const lockUntil = Number(state.settings.pinLockUntil) || 0;
+    if (lockUntil > now) {
+      const waitSec = Math.ceil((lockUntil - now) / 1000);
+      toast(`Terlalu banyak percobaan salah. Coba lagi dalam ${waitSec} detik.`, 'error');
+      return;
+    }
+    const rawPin = $('#admin-pin-input').value.trim();
+    const ok = await verifyPin(rawPin, state.settings.pinHash);
     if (!ok) {
-      toast('PIN salah.', 'error');
+      const fails = (Number(state.settings.pinFailCount) || 0) + 1;
+      state.settings.pinFailCount = fails;
+      if (fails >= 5) {
+        state.settings.pinLockUntil = now + Math.min(300_000, 30_000 * (fails - 4));
+      }
+      await localStore.saveSettings(state.settings);
+      toast(
+        fails >= 5
+          ? 'PIN salah 5 kali. Panel dikunci sementara 30 detik.'
+          : `PIN salah (${fails}/5).`,
+        'error',
+      );
       $('#admin-pin-input').value = '';
       return;
     }
+    state.settings.pinFailCount = 0;
+    state.settings.pinLockUntil = 0;
+    // Tingkatkan otomatis hash PIN lama ke PBKDF2-HMAC-SHA-256
+    if (state.settings.pinHash?.alg !== 'pbkdf2-sha256') {
+      state.settings.pinHash = await hashPin(rawPin);
+    }
+    await localStore.saveSettings(state.settings);
     adminUnlocked = true;
     $('#admin-pin-form').hidden = true;
     $('#admin-body').hidden = false;
@@ -1261,9 +1312,35 @@ function bindEvents() {
     try {
       const parsed = JSON.parse(await file.text());
       if (parsed.type !== 'vinbox-event-preset' && parsed.type !== 'photobox-event-preset') throw new Error('Format preset tidak valid.');
-      if (parsed.settings && typeof parsed.settings === 'object') {
-        const keepPin = state.settings.pinHash;
-        state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings, pinHash: keepPin };
+      if (parsed.settings && typeof parsed.settings === 'object' && !Array.isArray(parsed.settings)) {
+        const s = parsed.settings;
+        const safeTheme = s.themeMode === 'dark' ? 'dark' : 'light';
+        const safeAccent = /^#[0-9a-f]{6}$/i.test(String(s.accent ?? '')) ? s.accent : DEFAULT_SETTINGS.accent;
+        const safeLogo = typeof s.logoDataUrl === 'string' && /^data:image\/(?:png|jpeg|webp);base64,/i.test(s.logoDataUrl) && s.logoDataUrl.length < 2_800_000
+          ? s.logoDataUrl
+          : '';
+        state.settings = {
+          ...state.settings,
+          themeMode: safeTheme,
+          accent: safeAccent,
+          eventName: String(s.eventName ?? DEFAULT_SETTINGS.eventName).slice(0, 32),
+          eventDate: String(s.eventDate ?? '').slice(0, 28),
+          welcomeText: String(s.welcomeText ?? DEFAULT_SETTINGS.welcomeText).slice(0, 180),
+          logoDataUrl: safeLogo,
+          shots: Math.min(6, Math.max(1, Number(s.shots) || DEFAULT_SETTINGS.shots)),
+          countdown: Math.min(10, Math.max(1, Number(s.countdown) || DEFAULT_SETTINGS.countdown)),
+          idleSeconds: Math.min(600, Math.max(20, Number(s.idleSeconds) || DEFAULT_SETTINGS.idleSeconds)),
+          retentionDays: Math.min(365, Math.max(1, Number(s.retentionDays) || DEFAULT_SETTINGS.retentionDays)),
+          allowRetake: Boolean(s.allowRetake),
+          soundEnabled: Boolean(s.soundEnabled),
+          mirrorCamera: Boolean(s.mirrorCamera),
+          screenLight: Boolean(s.screenLight),
+          defaultPaperId: String(s.defaultPaperId ?? '4r').slice(0, 16),
+          defaultBorderId: String(s.defaultBorderId ?? BUILTIN_BORDERS[0].id).slice(0, 64),
+          disabledBorderIds: Array.isArray(s.disabledBorderIds)
+            ? s.disabledBorderIds.filter((id) => typeof id === 'string').slice(0, 100)
+            : [],
+        };
         await localStore.saveSettings(state.settings);
       }
       if (Array.isArray(parsed.customBorders)) {

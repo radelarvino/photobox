@@ -1,9 +1,9 @@
 import { api, getSessionId } from './api.js';
-import { Camera, describeCameraError } from './camera.js';
-import { Sound } from './audio.js';
+import { Camera, describeCameraError } from '../core/media/camera.js';
+import { Sound } from '../core/media/audio.js';
 import { renderMultiSheet, renderFromSaved, renderBorderThumb } from './render.js';
 import { modesFor, modeFor } from './multi.js';
-import { STICKERS, TEXT_COLORS, drawSticker, hitTestOverlay, stickerById } from './overlays.js';
+import { STICKERS, TEXT_COLORS, drawSticker, hitTestOverlay, stickerById } from '../features/renderer/overlays.js';
 import {
   buildExport,
   canvasToBlob,
@@ -11,7 +11,7 @@ import {
   makeThumbnail,
   imageBlobWithDpi,
   fileName,
-} from './export.js';
+} from '../core/export/export.js';
 
 /* ============================== util ============================== */
 

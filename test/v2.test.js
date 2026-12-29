@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { BUILTIN_BORDERS } from '../public/js/v2/borders-catalog.js';
+import { BUILTIN_BORDERS } from '../public/js/features/borders/borders-catalog.js';
 import {
   auditBorder,
   contrastRatio,
@@ -10,8 +10,8 @@ import {
   sanitizeSvg,
   scaleBorderToCanvas,
   validateBorder,
-} from '../public/js/v2/border-schema.js';
-import { computeMultiTiles, defaultSlotsFor, paperById } from '../public/js/v2/papers.js';
+} from '../public/js/features/borders/border-schema.js';
+import { computeMultiTiles, defaultSlotsFor, paperById } from '../public/js/features/papers/papers.js';
 
 test('BUILTIN_BORDERS contains 36 valid borders passing schema v1', () => {
   assert.equal(BUILTIN_BORDERS.length, 36);
@@ -109,4 +109,39 @@ test('computeMultiTiles, defaultSlotsFor, and scaleBorderToCanvas preserve geome
   assert.equal(scaled.canvas.w, 600);
   assert.equal(scaled.canvas.h, 1800);
   assert.equal(scaled.slots.length, BUILTIN_BORDERS[0].slots.length);
+});
+
+test('sanitizeSvg strips embedded objects, animation tags, and javascript/data URIs', () => {
+  const dirty = `<svg xmlns="http://www.w3.org/2000/svg">
+    <object data="https://evil.example/x.swf"></object>
+    <embed src="https://evil.example/x.svg"/>
+    <link rel="stylesheet" href="https://evil.example/x.css"/>
+    <animate attributeName="href" values="javascript:alert(1)"/>
+    <set attributeName="onmouseover" to="alert(1)"/>
+    <a href="data:text/html,<script>alert(1)</script>"><circle cx="5" cy="5" r="4"/></a>
+  </svg>`;
+  const clean = sanitizeSvg(dirty);
+  assert.doesNotMatch(clean, /<object|<embed|<link|<animate|<set/i);
+  assert.doesNotMatch(clean, /javascript:|vbscript:|data:/i);
+  assert.match(clean, /<circle\b/i);
+});
+
+test('validateBorder rejects objects with prototype-pollution keys', () => {
+  const evil = JSON.parse('{"schema":1,"name":"Evil","canvas":{"w":1200,"h":1800},"slots":[{"x":10,"y":10,"w":200,"h":200}],"__proto__":{"polluted":true}}');
+  const res = validateBorder(evil);
+  assert.equal(res.valid, false);
+});
+
+test('hashPin and verifyPin use PBKDF2-HMAC-SHA-256 and reject wrong PINs', async () => {
+  const { hashPin, verifyPin } = await import('../public/js/core/storage.js');
+  const record = await hashPin('4829');
+  assert.equal(record.alg, 'pbkdf2-sha256');
+  assert.equal(record.iter, 120_000);
+  assert.equal(await verifyPin('4829', record), true);
+  assert.equal(await verifyPin('0000', record), false);
+});
+
+test('sanitizeSvg rejects SVG containing XML ENTITY declarations (XXE)', () => {
+  const xxeSvg = '<!DOCTYPE svg [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><svg xmlns="http://www.w3.org/2000/svg">&xxe;</svg>';
+  assert.throws(() => sanitizeSvg(xxeSvg));
 });

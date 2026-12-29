@@ -2,9 +2,9 @@ import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { unlink } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
-import { queries } from '../db.js';
-import { uploadPhoto, absolutePath, relativePath, RETENTION_DAYS } from '../storage.js';
-import { readImageSize } from '../image-size.js';
+import { queries } from '../../core/database.js';
+import { uploadPhoto, absolutePath, relativePath, RETENTION_DAYS } from '../../core/storage.js';
+import { readImageSize } from '../../core/image-size.js';
 
 const router = Router();
 
@@ -209,6 +209,10 @@ router.post('/photos', async (req, res, next) => {
 
     const actual = await readImageSize(file.path);
     if (!actual) throw httpError(415, 'Berkas gambar tidak dapat dibaca.', 'INVALID_IMAGE');
+    const expectedMime = actual.type === 'png' ? 'image/png' : actual.type === 'jpeg' ? 'image/jpeg' : '';
+    if (!expectedMime || expectedMime !== file.mimetype) {
+      throw httpError(415, 'Isi berkas tidak cocok dengan tipe gambar yang dikirim.', 'MIME_MISMATCH');
+    }
     if (actual.width !== lebarPx || actual.height !== tinggiPx) {
       throw httpError(
         422,
@@ -264,6 +268,9 @@ router.get('/photos', (req, res) => {
 });
 
 router.get('/photos/:id/thumb', (req, res, next) => {
+  if (!SESSION_RE.test(String(req.params.id ?? ''))) {
+    return next(httpError(404, 'Foto tidak ditemukan.', 'NOT_FOUND'));
+  }
   const row = queries.photoById(req.params.id);
   if (!row || row.session_id !== req.sessionId || !row.thumb_path) {
     return next(httpError(404, 'Foto tidak ditemukan.', 'NOT_FOUND'));
@@ -276,6 +283,9 @@ router.get('/photos/:id/thumb', (req, res, next) => {
 
 /** Unduh berkas siap cetak. Hanya pemilik sesi yang boleh mengakses. */
 router.get('/photos/:id/download', (req, res, next) => {
+  if (!SESSION_RE.test(String(req.params.id ?? ''))) {
+    return next(httpError(404, 'Foto tidak ditemukan.', 'NOT_FOUND'));
+  }
   const row = queries.photoById(req.params.id);
   if (!row || row.session_id !== req.sessionId) {
     return next(httpError(404, 'Foto tidak ditemukan.', 'NOT_FOUND'));
@@ -291,6 +301,9 @@ router.get('/photos/:id/download', (req, res, next) => {
 });
 
 router.delete('/photos/:id', async (req, res, next) => {
+  if (!SESSION_RE.test(String(req.params.id ?? ''))) {
+    return next(httpError(404, 'Foto tidak ditemukan.', 'NOT_FOUND'));
+  }
   const row = queries.photoById(req.params.id);
   if (!row || row.session_id !== req.sessionId) {
     return next(httpError(404, 'Foto tidak ditemukan.', 'NOT_FOUND'));

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadConfig } from '../server/config.js';
+import { loadConfig } from '../server/core/config.js';
 
 test('konfigurasi pengembangan punya nilai aman', () => {
   const config = loadConfig({});

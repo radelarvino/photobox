@@ -1,8 +1,8 @@
 import { createApp, purgeExpiredPhotos } from './app.js';
-import { loadConfig } from './config.js';
+import { loadConfig } from './core/config.js';
 import { networkInterfaces } from 'node:os';
-import { RETENTION_DAYS } from './storage.js';
-import db from './db.js';
+import { RETENTION_DAYS } from './core/storage.js';
+import db from './core/database.js';
 
 const config = loadConfig();
 const app = createApp(config);

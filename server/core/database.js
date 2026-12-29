@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { borders, filters, paperSizes } from './catalog.js';
+import { borders, filters, paperSizes } from '../features/catalog/catalog.data.js';
 
 const DB_PATH = process.env.PHOTOBOX_DB ?? resolve('data', 'photobox.db');
 
@@ -84,6 +84,7 @@ db.exec(`
     height_px   INTEGER NOT NULL,
     paper_name  TEXT NOT NULL,
     border_name TEXT NOT NULL,
+    delete_hash TEXT,
     created_at  TEXT NOT NULL,
     expires_at  TEXT NOT NULL
   );
@@ -100,6 +101,7 @@ function ensureColumn(table, column, definition) {
 }
 ensureColumn('photos', 'mode', 'mode TEXT');
 ensureColumn('photos', 'lapisan', 'lapisan TEXT');
+ensureColumn('shares', 'delete_hash', 'delete_hash TEXT');
 
 const now = () => new Date().toISOString();
 
@@ -245,11 +247,11 @@ export const queries = {
   insertShare: (share) => {
     db.prepare(`
       INSERT INTO shares (
-        token, file_path, mime_type, width_px, height_px, paper_name, border_name, created_at, expires_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        token, file_path, mime_type, width_px, height_px, paper_name, border_name, delete_hash, created_at, expires_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       share.token, share.filePath, share.mimeType, share.widthPx, share.heightPx,
-      share.paperName, share.borderName, share.createdAt, share.expiresAt,
+      share.paperName, share.borderName, share.deleteHash ?? null, share.createdAt, share.expiresAt,
     );
   },
 

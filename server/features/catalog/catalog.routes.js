@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { queries } from '../db.js';
+import { queries } from '../../core/database.js';
 
 const router = Router();
 
